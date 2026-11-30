@@ -14,6 +14,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - Ajuda: tópico *Opções do nmap* com a referência de todas as opções, uma seção por tópico (exemplo de uso, o que faz, quando usar, cuidado), e a lista de nomes antigos que o nmap aceita. Cada opção traz um exemplo de comando completo, e um teste garante que todos são válidos.
 - Ajuda: `→` ou `Enter` entra no tópico e as setas passam a rolar o texto (`←` ou `Esc` volta aos tópicos). Barra de rolagem, `Home`/`End` e roda do mouse sobre o texto.
 
+- Resultados mostram tudo o que o XML do nmap traz além das portas (conferido com o `nmap.dtd` oficial): palpites de SO com confiança, família, geração, tipo de aparelho e CPE; SO e aparelho revelados pelos serviços quando não há `-O`; tempo ligado; latência; distância em saltos; fabricante do MAC; CPE de cada serviço; scripts de antes e depois do scan. Serviços cujo nome foi só deduzido pela porta aparecem com `?`, como no nmap.
+- Distro Linux: o `-O` só estima o kernel ("Linux 2.6.9 - 2.6.33"); os Resultados listam, organizadas por distro, as versões de Ubuntu LTS, Debian, RHEL/CentOS/Rocky/Alma e SLES cujo kernel padrão cai nessa faixa. Quando o banner de um serviço revela a distro (OpenSSH do Ubuntu, pacote `+deb10`, "(Debian)" no Apache...), ela aparece como a resposta mais provável, com a versão quando dá para saber.
+- Resultados: faixa fixa com o resumo do host (nome, estado, SO, contagem de portas por estado) e detalhes do host com SO, serviços e versões, rede, rota e scripts. O relatório salvo inclui os mesmos dados.
+- Resultados: o painel de detalhes recebe foco (`Enter`, ou `→` depois das portas) e as setas rolam o texto; `Esc` ou `←` volta. Barra de rolagem, `Home`/`End`, e a roda do mouse rola o painel embaixo do ponteiro.
+
 ### Mudado
 - Na aba Editar, `e` abre o comando para edição em texto (`Enter` passou a ligar e desligar o recurso selecionado).
 - Visibilidade: `-T0`/`-T1` reduzem mais que `-T2`, e `--scan-delay`/`--max-rate` contam como ritmo limitado.

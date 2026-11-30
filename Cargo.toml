@@ -10,7 +10,7 @@ keywords = ["nmap", "tui", "security", "appsec"]
 categories = ["command-line-utilities"]
 
 [dependencies]
-ratatui = "0.30.2"          # interface (re-exporta o crossterm)
+ratatui = { version = "0.30.2", features = ["unstable-rendered-line-info"] }       # interface (re-exporta o crossterm)
 roxmltree = "0.21.2"        # leitor XML sem unsafe, com limites de expansão
 shell-words = "1.1.1"       # só para separar os argumentos do campo de flags extras
 unicode-width = "0.2.3"     # largura de colunas no campo de texto

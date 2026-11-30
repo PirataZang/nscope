@@ -118,6 +118,8 @@ pub enum Pane {
     Runs,
     Hosts,
     Ports,
+    /// Painel de detalhes: as setas rolam o texto (do host ou da porta, conforme `detail_port`).
+    Detail,
 }
 
 /// Regiões clicáveis registradas pelo desenho.
@@ -134,6 +136,8 @@ pub enum Hit {
     /// Linha do histórico de execuções (Resultados).
     Exec(usize),
     EditCmd,
+    /// Área de um painel de Resultados (a roda do mouse age sobre ele).
+    Panel(Pane),
     /// Recurso da aba Editar (liga/desliga).
     Addon(usize),
     Host(usize),
@@ -203,6 +207,8 @@ pub struct App {
     pub host_i: usize,
     pub port_i: usize,
     pub only_open: bool,
+    /// Em Resultados, os detalhes mostram a porta escolhida (true) ou o host (false).
+    pub detail_port: bool,
     /// Na Ajuda, as setas rolam o conteúdo (true) ou trocam de tópico (false).
     pub help_body: bool,
 }
@@ -294,6 +300,7 @@ impl App {
             port_i: 0,
             only_open: false,
             help_body: false,
+            detail_port: false,
         }
     }
 
@@ -459,6 +466,7 @@ impl App {
                 let max = self.log.len();
                 self.log_back = (self.log_back as isize - d).clamp(0, max as isize) as usize;
             }
+            Tab::Resultados if self.pane == Pane::Detail => self.scroll_detail(d),
             Tab::Resultados if self.pane == Pane::Runs => {
                 let n = (self.hist_i as isize + d).max(0) as usize;
                 self.select_run(n);
@@ -772,9 +780,40 @@ impl App {
         self.host_i = 0;
         self.port_i = 0;
         self.detail_scroll = 0;
-        if self.pane == Pane::Ports {
-            self.pane = Pane::Hosts;
+        if matches!(self.pane, Pane::Ports | Pane::Detail) {
+            self.focus(Pane::Hosts);
         }
+    }
+
+    /// Muda o painel com foco em Resultados. Ports e Hosts decidem o que os detalhes mostram.
+    pub fn focus(&mut self, p: Pane) {
+        match p {
+            Pane::Ports => self.detail_port = true,
+            Pane::Hosts | Pane::Runs => self.detail_port = false,
+            Pane::Detail => {}
+        }
+        if p != self.pane {
+            self.detail_scroll = 0;
+        }
+        self.pane = p;
+    }
+
+    fn pane_step(&mut self, forward: bool) {
+        let has_ports = !self.host_ports().is_empty();
+        let next = match (self.pane, forward) {
+            (Pane::Runs, true) => Pane::Hosts,
+            (Pane::Hosts, true) if has_ports => Pane::Ports,
+            (Pane::Hosts | Pane::Ports, true) => Pane::Detail,
+            (Pane::Detail, true) => Pane::Detail,
+            (Pane::Detail, false) if self.detail_port => Pane::Ports,
+            (Pane::Detail | Pane::Ports, false) => Pane::Hosts,
+            (_, false) if self.history.is_empty() => Pane::Hosts,
+            (_, false) => Pane::Runs,
+        };
+        if self.pane == Pane::Hosts && next == Pane::Detail {
+            self.detail_port = false;
+        }
+        self.focus(next);
     }
 
     /// Chamado a cada tick (~100 ms): consome a saída do nmap sem bloquear.
@@ -937,19 +976,18 @@ impl App {
             (Tab::Ajuda, KeyCode::Left | KeyCode::Esc | KeyCode::Char('h')) => {
                 self.help_body = false
             }
-            (Tab::Resultados, KeyCode::Right | KeyCode::Char('l' | ']')) => {
-                self.pane = if self.pane == Pane::Runs {
-                    Pane::Hosts
-                } else {
-                    Pane::Ports
-                }
+            (Tab::Resultados, KeyCode::Right | KeyCode::Char('l' | ']')) => self.pane_step(true),
+            (Tab::Resultados, KeyCode::Left | KeyCode::Char('h' | '[')) => self.pane_step(false),
+            // Enter lê os detalhes do que está escolhido (host ou porta); Esc volta
+            (Tab::Resultados, KeyCode::Enter) if self.pane != Pane::Runs => {
+                self.detail_port =
+                    self.pane == Pane::Ports || (self.pane == Pane::Detail && self.detail_port);
+                self.focus(Pane::Detail);
             }
-            (Tab::Resultados, KeyCode::Left | KeyCode::Char('h' | '[')) => {
-                self.pane = if self.pane == Pane::Ports || self.history.is_empty() {
-                    Pane::Hosts
-                } else {
-                    Pane::Runs
-                }
+            (Tab::Resultados, KeyCode::Esc) if self.pane == Pane::Detail => self.pane_step(false),
+            (Tab::Resultados, KeyCode::Home) if self.pane == Pane::Detail => self.detail_scroll = 0,
+            (Tab::Resultados, KeyCode::End) if self.pane == Pane::Detail => {
+                self.detail_scroll = usize::MAX // o desenho limita ao fim do texto
             }
             _ => {}
         }
@@ -1071,8 +1109,29 @@ impl App {
         match m.kind {
             MouseEventKind::ScrollDown if hit == Some(Hit::HelpBody) => self.scroll_detail(3),
             MouseEventKind::ScrollUp if hit == Some(Hit::HelpBody) => self.scroll_detail(-3),
-            MouseEventKind::ScrollDown => self.move_cursor(1),
-            MouseEventKind::ScrollUp => self.move_cursor(-1),
+            MouseEventKind::ScrollDown | MouseEventKind::ScrollUp => {
+                let d = if m.kind == MouseEventKind::ScrollDown {
+                    1
+                } else {
+                    -1
+                };
+                // em Resultados a roda age sobre o painel embaixo do ponteiro
+                let pane = match hit {
+                    Some(Hit::Panel(p)) => Some(p),
+                    Some(Hit::Exec(_)) => Some(Pane::Runs),
+                    Some(Hit::Host(_)) => Some(Pane::Hosts),
+                    Some(Hit::Port(_)) => Some(Pane::Ports),
+                    _ => None,
+                };
+                match pane {
+                    Some(Pane::Detail) => self.scroll_detail(3 * d),
+                    Some(p) => {
+                        self.focus(p);
+                        self.move_cursor(d);
+                    }
+                    None => self.move_cursor(d),
+                }
+            }
             MouseEventKind::Down(MouseButton::Left) => match hit {
                 Some(Hit::Tab(i)) => self.set_tab(Tab::ALL[i.min(Tab::ALL.len() - 1)]),
                 Some(Hit::HelpSection(i)) => {
@@ -1104,18 +1163,21 @@ impl App {
                 }
                 Some(Hit::Finding(i)) => self.set_cursor(i),
                 Some(Hit::Exec(i)) => {
-                    self.pane = Pane::Runs;
+                    self.focus(Pane::Runs);
                     self.select_run(i);
                 }
                 Some(Hit::Host(i)) => {
-                    self.pane = Pane::Hosts;
+                    self.focus(Pane::Hosts);
                     self.host_i = i;
                     self.port_i = 0;
+                    self.detail_scroll = 0;
                 }
                 Some(Hit::Port(i)) => {
-                    self.pane = Pane::Ports;
+                    self.focus(Pane::Ports);
                     self.port_i = i;
+                    self.detail_scroll = 0;
                 }
+                Some(Hit::Panel(p)) => self.focus(p),
                 Some(Hit::Run) => self.request_run(),
                 Some(Hit::Cancel) => self.cancel_run(),
                 Some(Hit::Copy) => {
@@ -1437,6 +1499,25 @@ mod tests {
         key(&mut a, KeyCode::Left);
         key(&mut a, KeyCode::Down);
         assert_eq!((a.host_i, a.port_i), (1, 0));
+    }
+
+    #[test]
+    fn resultados_detalhes_recebem_foco_e_rolam() {
+        let mut a = app();
+        a.open_result(crate::nmap::xml::parse(include_str!("../fixtures/basico.xml")).unwrap());
+        key(&mut a, KeyCode::Enter); // detalhes do host
+        assert_eq!((a.pane, a.detail_port), (Pane::Detail, false));
+        key(&mut a, KeyCode::Down);
+        key(&mut a, KeyCode::Down);
+        assert_eq!((a.detail_scroll, a.host_i), (2, 0), "setas rolam o texto");
+        key(&mut a, KeyCode::Esc);
+        assert_eq!(a.pane, Pane::Hosts);
+        key(&mut a, KeyCode::Right);
+        key(&mut a, KeyCode::Down);
+        key(&mut a, KeyCode::Right); // detalhes da porta escolhida
+        assert_eq!((a.pane, a.detail_port, a.port_i), (Pane::Detail, true, 1));
+        key(&mut a, KeyCode::Left);
+        assert_eq!(a.pane, Pane::Ports);
     }
 
     #[test]

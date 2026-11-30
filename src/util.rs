@@ -110,6 +110,17 @@ fn base64(data: &[u8]) -> String {
     out
 }
 
+/// Duração legível em português: "3 dias e 2 h", "5 h e 10 min", "4 min".
+pub fn human_duration(secs: u64) -> String {
+    let (d, h, m) = (secs / 86_400, secs % 86_400 / 3600, secs % 3600 / 60);
+    match (d, h) {
+        (0, 0) => format!("{m} min"),
+        (0, _) => format!("{h} h e {m} min"),
+        (1, _) => format!("1 dia e {h} h"),
+        _ => format!("{d} dias e {h} h"),
+    }
+}
+
 /// Sequência OSC 52 que pede ao terminal para copiar `text` para a área de transferência.
 pub fn osc52(text: &str) -> String {
     format!("\x1b]52;c;{}\x07", base64(text.as_bytes()))
@@ -190,6 +201,14 @@ pub fn is_privileged() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn duracao_legivel() {
+        assert_eq!(human_duration(240), "4 min");
+        assert_eq!(human_duration(18_600), "5 h e 10 min");
+        assert_eq!(human_duration(93_600), "1 dia e 2 h");
+        assert_eq!(human_duration(266_400), "3 dias e 2 h");
+    }
 
     #[test]
     fn sanitiza_escapes_e_controles() {

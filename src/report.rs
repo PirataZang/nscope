@@ -48,13 +48,47 @@ pub fn render(r: &ScanResult) -> String {
         o.push_str(&format!("\n## {}\n\n", cell(&host_title(h))));
         o.push_str(&format!("- Estado: {}\n", cell(&h.state)));
         if !h.mac.is_empty() {
-            o.push_str(&format!("- MAC: {}\n", cell(&h.mac)));
-        }
-        if let Some(os) = &h.os {
             o.push_str(&format!(
-                "- Sistema operacional (estimado): {} ({}%)\n",
+                "- MAC: {} {}\n",
+                cell(&h.mac),
+                cell(&h.mac_vendor)
+            ));
+        }
+        for (n, os) in h.os.iter().enumerate() {
+            o.push_str(&format!(
+                "- {}: {} ({}%)\n",
+                if n == 0 {
+                    "Sistema operacional (estimado)"
+                } else {
+                    "Outro palpite de SO"
+                },
                 cell(&os.name),
                 cell(&os.accuracy)
+            ));
+        }
+        if let Some((d, from)) = crate::nmap::distro::from_banners(&h.ports) {
+            o.push_str(&format!("- Distro: {} (pelo {})\n", cell(&d), cell(&from)));
+        } else if let Some(os) = h.os.first() {
+            let c = crate::nmap::distro::candidates(&os.name, &os.generation);
+            if !c.is_empty() {
+                o.push_str(&format!(
+                    "- Distros que usavam esse kernel: {}\n",
+                    cell(&crate::nmap::distro::summary(&c))
+                ));
+            }
+        }
+        let (svc_os, devices) = h.service_hints();
+        if !svc_os.is_empty() || !devices.is_empty() {
+            o.push_str(&format!(
+                "- Indicado pelos serviços: {}\n",
+                cell(&[svc_os, devices].concat().join(", "))
+            ));
+        }
+        if let Some((secs, boot)) = &h.uptime {
+            o.push_str(&format!(
+                "- Ligado há (estimado): {} (desde {})\n",
+                crate::util::human_duration(*secs),
+                cell(boot)
             ));
         }
         if !h.ports.is_empty() {

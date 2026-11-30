@@ -11,6 +11,7 @@ pub const MAX_HOSTS: usize = 5000;
 pub const MAX_PORTS_PER_HOST: usize = 3000;
 const MAX_FIELD: usize = 1024;
 const MAX_SCRIPT_OUT: usize = 16 * 1024;
+const MAX_OS_GUESSES: usize = 5;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Script {
@@ -29,6 +30,12 @@ pub struct Port {
     pub version: String,
     pub extra: String,
     pub tunnel: String,
+    /// `method="table"`: o nome do serviço só foi deduzido pelo número da porta, não confirmado.
+    pub guessed: bool,
+    /// SO e tipo de aparelho que o próprio serviço revelou (detecção de versão).
+    pub ostype: String,
+    pub devicetype: String,
+    pub cpe: Vec<String>,
     pub scripts: Vec<Script>,
 }
 
@@ -82,6 +89,12 @@ pub struct Hop {
 pub struct OsGuess {
     pub name: String,
     pub accuracy: String,
+    /// Da primeira `osclass`: "general purpose", "Linux", "Linux", "5.X".
+    pub kind: String,
+    pub vendor: String,
+    pub family: String,
+    pub generation: String,
+    pub cpe: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -89,8 +102,19 @@ pub struct Host {
     pub address: String,
     pub hostname: String,
     pub mac: String,
+    /// Fabricante da placa de rede (pelo prefixo do MAC).
+    pub mac_vendor: String,
     pub state: String,
-    pub os: Option<OsGuess>,
+    /// Por que o nmap considera o host ligado ou desligado (echo-reply, arp-response, user-set...).
+    pub reason: String,
+    /// Palpites de SO (-O), do mais provável ao menos provável.
+    pub os: Vec<OsGuess>,
+    /// Distância em saltos de rede.
+    pub distance: Option<u32>,
+    /// Tempo ligado estimado (segundos) e a data do último boot.
+    pub uptime: Option<(u64, String)>,
+    /// Tempo médio de ida e volta, em microssegundos.
+    pub srtt_us: Option<u64>,
     pub ports: Vec<Port>,
     pub hidden: Vec<Hidden>,
     pub hops: Vec<Hop>,
@@ -104,6 +128,33 @@ impl Host {
     pub fn is_up(&self) -> bool {
         self.state == "up"
     }
+    /// SO e tipos de aparelho revelados pelos serviços (o "Service Info" do nmap), sem repetir.
+    pub fn service_hints(&self) -> (Vec<String>, Vec<String>) {
+        let uniq = |f: fn(&Port) -> &String| {
+            let mut v: Vec<String> = Vec::new();
+            for p in &self.ports {
+                let x = f(p);
+                if !x.is_empty() && !v.contains(x) {
+                    v.push(x.clone());
+                }
+            }
+            v
+        };
+        (uniq(|p| &p.ostype), uniq(|p| &p.devicetype))
+    }
+    /// Nome curto do SO para listas: família do -O ou, sem ele, o que os serviços indicaram.
+    pub fn os_short(&self) -> String {
+        match self.os.first() {
+            Some(o) if !o.family.is_empty() => o.family.clone(),
+            Some(o) => o.name.clone(),
+            None => self
+                .service_hints()
+                .0
+                .into_iter()
+                .next()
+                .unwrap_or_default(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -116,6 +167,8 @@ pub struct ScanResult {
     pub hosts_down: u32,
     pub hosts_total: u32,
     pub hosts: Vec<Host>,
+    /// Scripts que rodam antes ou depois do scan, sem host (broadcast, resumos).
+    pub scripts: Vec<Script>,
     /// Avisos do próprio leitor (ex.: limites de exibição atingidos).
     pub warnings: Vec<String>,
 }
@@ -139,6 +192,13 @@ fn num<T: std::str::FromStr + Default>(n: Node, name: &str) -> T {
 }
 fn kids<'a, 'b>(n: Node<'a, 'b>, tag: &'static str) -> impl Iterator<Item = Node<'a, 'b>> {
     n.children().filter(move |c| c.has_tag_name(tag))
+}
+fn cpes(n: Node) -> Vec<String> {
+    kids(n, "cpe")
+        .filter_map(|c| c.text())
+        .map(|t| limited(&clean(t.trim()), MAX_FIELD))
+        .filter(|t| !t.is_empty())
+        .collect()
 }
 fn scripts(n: Node) -> Vec<Script> {
     kids(n, "script")
@@ -167,6 +227,10 @@ fn parse_port(p: Node) -> Option<Port> {
         version: a(sv, "version"),
         extra: a(sv, "extrainfo"),
         tunnel: a(sv, "tunnel"),
+        guessed: a(sv, "method") == "table",
+        ostype: a(sv, "ostype"),
+        devicetype: a(sv, "devicetype"),
+        cpe: sv.map(cpes).unwrap_or_default(),
         scripts: scripts(p),
     })
 }
@@ -175,10 +239,14 @@ fn parse_host(h: Node, warnings: &mut Vec<String>) -> Host {
     let mut host = Host::default();
     if let Some(s) = kids(h, "status").next() {
         host.state = attr(s, "state");
+        host.reason = attr(s, "reason");
     }
     for a in kids(h, "address") {
         match a.attribute("addrtype") {
-            Some("mac") => host.mac = attr(a, "addr"),
+            Some("mac") => {
+                host.mac = attr(a, "addr");
+                host.mac_vendor = attr(a, "vendor");
+            }
             _ if host.address.is_empty() => host.address = attr(a, "addr"),
             _ => {}
         }
@@ -214,12 +282,30 @@ fn parse_host(h: Node, warnings: &mut Vec<String>) -> Host {
             .filter_map(parse_port)
             .collect();
     }
-    if let Some(m) = kids(h, "os").flat_map(|o| kids(o, "osmatch")).next() {
-        host.os = Some(OsGuess {
-            name: attr(m, "name"),
-            accuracy: attr(m, "accuracy"),
-        });
-    }
+    host.os = kids(h, "os")
+        .flat_map(|o| kids(o, "osmatch"))
+        .take(MAX_OS_GUESSES)
+        .map(|m| {
+            let c = kids(m, "osclass").next();
+            let a = |k: &str| c.map(|c| attr(c, k)).unwrap_or_default();
+            OsGuess {
+                name: attr(m, "name"),
+                accuracy: attr(m, "accuracy"),
+                kind: a("type"),
+                vendor: a("vendor"),
+                family: a("osfamily"),
+                generation: a("osgen"),
+                cpe: c.map(cpes).unwrap_or_default(),
+            }
+        })
+        .collect();
+    host.distance = kids(h, "distance").next().map(|d| num(d, "value"));
+    host.uptime = kids(h, "uptime")
+        .next()
+        .map(|u| (num(u, "seconds"), attr(u, "lastboot")));
+    host.srtt_us = kids(h, "times")
+        .next()
+        .and_then(|t| t.attribute("srtt")?.trim().parse().ok());
     host.hops = kids(h, "trace")
         .flat_map(|t| kids(t, "hop"))
         .map(|n| Hop {
@@ -271,6 +357,11 @@ pub fn parse(xml: &str) -> Result<ScanResult, String> {
         .into_iter()
         .take(MAX_HOSTS)
         .map(|h| parse_host(h, &mut warnings))
+        .collect();
+    r.scripts = root
+        .children()
+        .filter(|c| c.has_tag_name("prescript") || c.has_tag_name("postscript"))
+        .flat_map(scripts)
         .collect();
     if let Some(fin) = kids(root, "runstats")
         .flat_map(|s| kids(s, "finished"))
@@ -359,7 +450,31 @@ mod tests {
                 reason: "resets".into()
             }]
         );
-        assert_eq!(h.os.as_ref().unwrap().accuracy, "96");
+        assert_eq!(h.os[0].accuracy, "96");
+        assert_eq!(
+            (h.os[0].family.as_str(), h.os[0].generation.as_str()),
+            ("Linux", "5.X")
+        );
+        assert_eq!(h.os[0].cpe, ["cpe:/o:linux:linux_kernel:5"]);
+        assert_eq!(h.os.len(), 2);
+        assert_eq!(h.mac_vendor, "Exemplo");
+        assert_eq!(h.reason, "echo-reply");
+        assert_eq!((h.distance, h.srtt_us), (Some(2), Some(2100)));
+        assert_eq!(h.uptime.as_ref().unwrap().0, 266_400);
+        assert!(!h.ports[0].guessed && h.ports[2].guessed);
+        assert_eq!(
+            h.ports[0].cpe,
+            ["cpe:/a:openbsd:openssh:8.9p1", "cpe:/o:linux:linux_kernel"]
+        );
+        assert_eq!(h.os_short(), "Linux");
+        let w = &r.hosts[1];
+        assert_eq!(w.service_hints().0, ["Windows"]);
+        assert_eq!(
+            w.os_short(),
+            "Windows",
+            "sem -O, usa o que o serviço indicou"
+        );
+        assert_eq!(r.scripts[0].id, "broadcast-ping");
         assert_eq!(h.hops.len(), 2);
         assert_eq!(h.hops[1].host, "servidor.exemplo.test");
         assert_eq!(h.scripts[0].id, "smb-os-discovery");
@@ -371,7 +486,10 @@ mod tests {
         let r = parse(BASICO).unwrap();
         let down = &r.hosts[2];
         assert!(
-            !down.is_up() && down.ports.is_empty() && down.os.is_none() && down.hostname.is_empty()
+            !down.is_up()
+                && down.ports.is_empty()
+                && down.os.is_empty()
+                && down.hostname.is_empty()
         );
         let r = parse(r#"<nmaprun><host><address addr="192.0.2.1"/><ports><port portid="80"><state state="open"/></port><port portid="x"/></ports></host></nmaprun>"#).unwrap();
         assert_eq!(r.hosts[0].ports.len(), 1);

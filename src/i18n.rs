@@ -133,8 +133,9 @@ pub fn footer(tab: usize, help_body: bool) -> Vec<(&'static str, &'static str)> 
             ("End", "fim"),
         ],
         6 => vec![
-            ("↑↓", "mover"),
+            ("↑↓", "mover/rolar"),
             ("←→", "painel"),
+            ("Enter", "detalhes"),
             ("o", "só abertas"),
             ("s", "salvar histórico"),
         ],
@@ -280,7 +281,15 @@ pub fn help() -> Vec<(String, Vec<Help>)> {
                 ),
                 Blank,
                 Heading("Em Resultados"),
-                Item("← →", "trocar entre execuções, hosts e portas"),
+                Item("← →", "trocar entre execuções, hosts, portas e detalhes"),
+                Item(
+                    "Enter",
+                    "ler os detalhes do host ou da porta escolhida; ↑ ↓ rolam o texto e Esc volta",
+                ),
+                Item(
+                    "Roda do mouse",
+                    "rola o painel embaixo do ponteiro (hosts, portas ou detalhes)",
+                ),
                 Item(
                     "↑ ↓ em Execuções",
                     "ver o resultado de outra execução desta sessão",

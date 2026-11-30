@@ -1,6 +1,7 @@
 pub mod analyze;
 pub mod catalog;
 pub mod command;
+pub mod distro;
 pub mod knowledge;
 pub mod noise;
 pub mod profiles;

@@ -6,39 +6,39 @@ expression: out
  1 Alvo  2 Perfis  3 Configurar  4 Comando  5 Editar  6 Execução  7 Resultados  8 Ajuda
  3 hosts (2 ligados) · 14.5 s · nmap -sV -O --traceroute 192.0.2.0/24
  ☐ só abertas (o) · s salva o histórico (1 execução) em /home/voce/projetos
-┌ Execuções (1) ─────────────────────┐┌ Portas ◂ ──────────────────────────────────────────────────────────────────────┐
-│ 1 12:30 ◇ -sV -O --traceroute 192.…││PORTA    ESTADO         SERVIÇO       VERSÃO                                    │
-└────────────────────────────────────┘│22/tcp   open           ssh           OpenSSH 8.9p1 (Ubuntu Linux; protocol 2.0)│
-┌ Hosts ─────────────────────────────┐│443/tcp  open           http          nginx 1.18.0                              │
-│● 192.0.2.10 servidor.exemplo… 2 ab.││3306/tcp filtered       mysql                                                   │
-│● 192.0.2.20                   1 ab.││123/udp  open|filtered  ntp                                                     │
-│○ 192.0.2.30                   0 ab.││Não exibidas: 995 portas closed (resets)                                        │
-│                                    ││                                                                                │
-│                                    ││                                                                                │
-│                                    ││                                                                                │
-│                                    ││                                                                                │
-│                                    ││                                                                                │
-│                                    ││                                                                                │
-│                                    ││                                                                                │
-│                                    ││                                                                                │
-│                                    ││                                                                                │
+┌ Execuções (1) ─────────────────────┐┌ Host ──────────────────────────────────────────────────────────────────────────┐
+│ 1 12:30 ◇ -sV -O --traceroute 192.…││servidor.exemplo.test (192.0.2.10) · ● ligado · 2,1 ms · 2 saltos               │
+└────────────────────────────────────┘│SO Linux 5.4 - 5.15 (96%) · Ubuntu 22.04 LTS (pelo banner) · ligado há 3 dias e │
+┌ Hosts ─────────────────────────────┐│Portas 2 abertas · 1 filtrada · 1 aberta|filtrada · 995 fechadas ocultas · 2 com│
+│● 192.0.2.10 servidor.e… Linux 2 ab.│└────────────────────────────────────────────────────────────────────────────────┘
+│● 192.0.2.20           Windows 1 ab.│┌ Portas ◂ ──────────────────────────────────────────────────────────────────────┐
+│○ 192.0.2.30                   0 ab.││PORTA    ESTADO         SERVIÇO       VERSÃO                                    │
+│                                    ││22/tcp   open           ssh           OpenSSH 8.9p1 (Ubuntu Linux; protocol 2.0)│
+│                                    ││443/tcp  open           http          nginx 1.18.0                              │
+│                                    ││3306/tcp filtered       mysql?                                                  │
+│                                    ││123/udp  open|filtered  ntp?                                                    │
+│                                    ││Não exibidas: 995 fechadas (resets)                                             │
 │                                    │└────────────────────────────────────────────────────────────────────────────────┘
-│                                    │┌ Detalhes ──────────────────────────────────────────────────────────────────────┐
-│                                    ││22/tcp ssh · SSH                                                                │
-│                                    ││open · motivo: syn-ack                                                          │
-│                                    ││                                                                                │
-│                                    ││SIGNIFICA                                                                       │
-│                                    ││Há um serviço escutando e aceitando conexões.                                   │
-│                                    ││                                                                                │
-│                                    ││SOBRE ESTE SERVIÇO                                                              │
-│                                    ││Acesso remoto seguro ao terminal. É esperado em servidores; use chaves e        │
-│                                    ││desative login por senha e como root.                                           │
-│                                    ││                                                                                │
-│                                    ││VERSÃO DETECTADA                                                                │
-│                                    ││OpenSSH 8.9p1 (Ubuntu Linux; protocol 2.0)                                      │
-│                                    ││                                                                                │
-│                                    ││SAÍDA DOS SCRIPTS                                                               │
+│                                    │┌ Porta 22/tcp (Enter lê · roda do mouse rola) ──────────────────────────────────┐
+│                                    ││22/tcp ssh · SSH                                                                █
+│                                    ││open · motivo: syn-ack                                                          █
+│                                    ││                                                                                █
+│                                    ││SIGNIFICA                                                                       █
+│                                    ││Há um serviço escutando e aceitando conexões.                                   █
+│                                    ││                                                                                █
+│                                    ││VERSÃO DETECTADA                                                                █
+│                                    ││OpenSSH 8.9p1 (Ubuntu Linux; protocol 2.0)                                      █
+│                                    ││Revela: Linux                                                                   █
+│                                    ││CPE cpe:/a:openbsd:openssh:8.9p1                                                █
+│                                    ││CPE cpe:/o:linux:linux_kernel                                                   █
+│                                    ││                                                                                █
+│                                    ││SOBRE ESTE SERVIÇO                                                              █
+│                                    ││Acesso remoto seguro ao terminal. É esperado em servidores; use chaves e        █
+│                                    ││desative login por senha e como root.                                           █
+│                                    ││                                                                                █
+│                                    ││SAÍDA DOS SCRIPTS                                                               █
+│                                    ││ssh-hostkey                                                                     │
 └────────────────────────────────────┘└────────────────────────────────────────────────────────────────────────────────┘
  Comando final ─────────────────────────────────────────────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap -sV -oA relatorio scanme.nmap.org
- ↑↓ mover  ←→ painel  o só abertas  s salvar histórico  Tab abas  / buscar  r executar  y copiar  ? ajuda  q sair
+ ↑↓ mover/rolar  ←→ painel  Enter detalhes  o só abertas  s salvar histórico  Tab abas  / buscar  r executar  y copiar
