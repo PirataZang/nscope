@@ -7,22 +7,22 @@ expression: out
 ┌ Comando ─────────────────────────────────────────────────────────────────────┐
 │$ nmap -sV -oA relatorio scanme.nmap.org                                      │
 │                                                                              │
-│ Enter  editar este comando: apague (Ctrl+U), digite ou cole outro            │
+│Visibilidade ███░░ alta · 1000 portas, detecção de versão                     │
+│ e  editar o texto: apague (Ctrl+U), digite ou cole outro                     │
 └──────────────────────────────────────────────────────────────────────────────┘
-┌ O que este comando faz (↑↓ rola) ────────────────────────────────────────────┐
-│CADA PARTE DO COMANDO                                                         │
-│nmap             o programa que faz o scan                                    │
-│-sV              Além de saber que a porta está aberta, pergunta ao serviço   │
-│                 quem ele é: "nginx 1.18" em vez de só "http". Essencial para │
-│                 achar software desatualizado.                                │
-│-oA relatorio    Salva em texto, XML e grepável de uma vez, usando o nome-base│
-│                 informado (cria .nmap, .xml e .gnmap).                       │
-│scanme.nmap.org  Alvo: o endereço, nome ou rede que será examinado.           │
-│                                                                              │
-│RESUMO                                                                        │
-│Na prática    Vai examinar scanme.nmap.org, usando a técnica padrão (SYN com  │
-│              administrador, conexão completa sem). Testa as 1000 portas mais │
-└──────────────────────────────────────────────────────────────────────────────┘
+┌ Adicionar ao comando ────────────┐┌ O que este comando faz (PgDn rola) ──────┐
+│TÉCNICA                           ││CADA PARTE DO COMANDO                     │
+│[ ] SYN meio-aberto -sS          ·││nmap             o programa que faz o scan│
+│[ ] Conexão completa -sT        ▲1││-sV              Além de saber que a porta│
+│[ ] Só descobrir hosts -sn      ▼2││                 está aberta, pergunta ao │
+│[ ] UDP -sU                     ▲1││                 serviço quem ele é:      │
+│[ ] ACK (firewall) -sA           ·││                 "nginx 1.18" em vez de só│
+│DETECÇÃO                          ││                 "http". Essencial para   │
+│[ ] Sistema operacional -O      ▲1││                 achar software           │
+│[x] Versão dos serviços -sV     ▼1││                 desatualizado.           │
+│[ ] Scripts padrão -sC          ▲1││-oA relatorio    Salva em texto, XML e    │
+│[ ] Rota até o alvo --tracerou…  ·││                 grepável de uma vez,     │
+└──────────────────────────────────┘└──────────────────────────────────────────┘
  Comando final ─────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap -sV -oA relatorio scanme.nmap.org
- Enter editar comando  ↑↓ rolar  Tab abas  / buscar  r executar  y copiar
+ ↑↓ recurso  Enter liga/desliga  e editar texto  PgUp/PgDn rolar  Tab abas

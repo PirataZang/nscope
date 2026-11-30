@@ -3,16 +3,19 @@
 
 use super::command::{finding_lines, pieces_lines, status_spans, summary_rows};
 use super::{block, heading, inner, kv_lines, wrap_spans};
-use crate::app::{App, Hit};
+use crate::app::{App, Hit, KEY_ADDONS};
 use crate::nmap::analyze::Finding;
 use crate::nmap::command::Token;
+use crate::nmap::noise;
+use crate::nmap::profiles::ADDONS;
 use crate::ui::theme::Theme;
 use crate::ui::widgets::input::TextInput;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
-use unicode_width::UnicodeWidthChar;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 /// Texto em edição quebrado em linhas de `width` colunas, com o cursor destacado.
 fn input_lines(t: &Theme, input: &TextInput, width: usize) -> Vec<Line<'static>> {
@@ -55,6 +58,28 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect, tokens: &[Token], findings
     };
     top.truncate(6);
     top.push(Line::raw(""));
+    let nz = noise::estimate(&app.values);
+    top.push(Line::from(
+        wrap_spans(
+            &[
+                Span::styled("Visibilidade ", t.dim()),
+                Span::styled(noise::meter(nz.level), t.warn()),
+                Span::styled(format!(" {} ", nz.label), t.bold()),
+                Span::styled(
+                    if nz.reasons.is_empty() {
+                        String::new()
+                    } else {
+                        format!("· {}", nz.reasons.join(", "))
+                    },
+                    t.dim(),
+                ),
+            ],
+            w,
+        )
+        .into_iter()
+        .next()
+        .unwrap_or_default(),
+    ));
     top.push(match app.cmd_edit.as_ref().and_then(|e| e.error.as_ref()) {
         Some(err) => Line::from(
             wrap_spans(&[Span::styled(format!("✘ {err}"), t.err())], w)
@@ -67,16 +92,19 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect, tokens: &[Token], findings
             t.ok(),
         )),
         None => Line::from(vec![
-            Span::styled(" Enter ", t.tab_on()),
+            Span::styled(" e ", t.tab_on()),
             Span::styled(
-                " editar este comando: apague (Ctrl+U), digite ou cole outro",
+                " editar o texto: apague (Ctrl+U), digite ou cole outro",
                 t.dim(),
             ),
         ]),
     });
     let top_h = (top.len() as u16 + 2).min(area.height / 2);
-    let [cmd_box, explain] =
+    let [cmd_box, bottom] =
         Layout::vertical([Constraint::Length(top_h), Constraint::Min(4)]).areas(area);
+    let [add_box, explain] =
+        Layout::horizontal([Constraint::Length(36), Constraint::Min(30)]).areas(bottom);
+    draw_addons(f, app, add_box);
     let title = if editing {
         "Comando (editando)"
     } else {
@@ -116,6 +144,10 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect, tokens: &[Token], findings
     lines.push(heading(&t, "Como esta aba funciona", false));
     let tips = [
         (
+            "Recursos",
+            "a lista à esquerda liga e desliga partes do comando (Enter). ▲ e ▼ mostram quanto cada uma soma ou tira da visibilidade.",
+        ),
+        (
             "Digite",
             "o comando como no terminal. O nmap e o sudo do começo são opcionais.",
         ),
@@ -146,8 +178,8 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect, tokens: &[Token], findings
     app.detail_scroll = app.detail_scroll.min(lines.len().saturating_sub(1));
     let more = lines.len() > ei.height as usize + app.detail_scroll;
     let title = match (app.detail_scroll > 0, more) {
-        (_, true) => "O que este comando faz (↑↓ rola)",
-        (true, false) => "O que este comando faz (↑ volta)",
+        (_, true) => "O que este comando faz (PgDn rola)",
+        (true, false) => "O que este comando faz (PgUp volta)",
         _ => "O que este comando faz",
     };
     f.render_widget(block(&t, title), explain);
@@ -155,4 +187,76 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect, tokens: &[Token], findings
         Paragraph::new(lines).scroll((app.detail_scroll as u16, 0)),
         ei,
     );
+}
+
+/// Lista de recursos (UDP, SO, velocidade...) com marca de ligado e efeito na visibilidade.
+fn draw_addons(f: &mut Frame, app: &mut App, area: Rect) {
+    let t = app.theme;
+    f.render_widget(block(&t, "Adicionar ao comando"), area);
+    let i = inner(area);
+    let w = i.width as usize;
+    let cur = app.cursor().min(ADDONS.len() - 1);
+    let base = noise::estimate(&app.values).score;
+    // (linha, índice do recurso) — cabeçalhos de grupo não têm índice
+    let mut rows: Vec<(Line, Option<usize>)> = Vec::new();
+    for (n, a) in ADDONS.iter().enumerate() {
+        if n == 0 || ADDONS[n - 1].group != a.group {
+            rows.push((
+                Line::styled(a.group.to_uppercase(), t.dim().add_modifier(Modifier::BOLD)),
+                None,
+            ));
+        }
+        let on = a.on(&app.values);
+        let d = noise::estimate(&a.toggle(&app.values)).score - base;
+        let (dt, dst) = match d {
+            0 => ("  ·".to_string(), t.dim()),
+            d if d > 0 => (format!(" ▲{d}"), t.warn()),
+            d => (format!(" ▼{}", -d), t.ok()),
+        };
+        let left = format!(
+            "{} {} {}",
+            if on { "[x]" } else { "[ ]" },
+            a.label,
+            a.flag()
+        );
+        let left = crate::util::truncate(&left, w.saturating_sub(dt.width()));
+        let pad = w.saturating_sub(left.width() + dt.width());
+        let st = if n == cur {
+            t.selected()
+        } else if on {
+            t.ok()
+        } else {
+            t.normal()
+        };
+        rows.push((
+            Line::from(vec![
+                Span::styled(format!("{left}{}", " ".repeat(pad)), st),
+                Span::styled(dt, if n == cur { t.selected() } else { dst }),
+            ]),
+            Some(n),
+        ));
+    }
+    let sel = rows.iter().position(|(_, x)| *x == Some(cur)).unwrap_or(0);
+    let h = i.height as usize;
+    let mut off =
+        super::widgets::list::scroll_offset(app.list_offset[KEY_ADDONS], sel, h, rows.len());
+    if off == sel && off > 0 && rows[off - 1].1.is_none() {
+        off -= 1; // mostra o grupo junto do primeiro item
+    }
+    app.list_offset[KEY_ADDONS] = off;
+    let mut lines = Vec::new();
+    for (y, (line, idx)) in rows.into_iter().skip(off).take(h).enumerate() {
+        if let Some(n) = idx {
+            app.hits.push((
+                Rect {
+                    y: i.y + y as u16,
+                    height: 1,
+                    ..i
+                },
+                Hit::Addon(n),
+            ));
+        }
+        lines.push(line);
+    }
+    f.render_widget(Paragraph::new(lines), i);
 }

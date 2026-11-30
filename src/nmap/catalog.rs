@@ -341,6 +341,9 @@ fn build() -> Vec<Opt> {
         t(Alvo, "exclude", "--exclude", "Excluir alvos", "Retira hosts ou redes do scan (separe por vírgula). Ideal para proteger o seu próprio IP ou servidores críticos que não podem ser incomodados.")
             .ph("192.168.0.1,192.168.0.254"),
         t(Alvo, "excludefile", "--excludefile", "Excluir alvos (arquivo)", "Igual a --exclude, mas lê a lista de um arquivo.").ph("excluir.txt"),
+        b(Alvo, "resolveall", "--resolve-all", "Escanear todos os IPs de um nome", "Se um nome (ex.: site.com) aponta para vários IPs, escaneia todos. Por padrão o nmap usa só o primeiro.")
+            .when("Sites com balanceamento de carga ou vários servidores atrás do mesmo nome."),
+        b(Alvo, "unique", "--unique", "Escanear cada IP uma só vez", "Quando faixas se sobrepõem ou nomes diferentes apontam para o mesmo IP, escaneia esse IP uma vez só. Por padrão ele é escaneado tantas vezes quanto aparece."),
 
         // ---------- DESCOBERTA ----------
         b(Descoberta, "Pn", "-Pn", "Pular a descoberta de hosts", "Escaneia as portas mesmo que o host não responda ao teste \"você está ligado?\". Trata todos os alvos como ligados.")
@@ -359,6 +362,10 @@ fn build() -> Vec<Opt> {
         b(Descoberta, "PM", "-PM", "Ping ICMP máscara de rede", "Pede a máscara de rede por ICMP address mask. Mais um jeito de achar hosts que ignoram o ping comum.").root(Soft),
         t(Descoberta, "PO", "-PO", "Ping por protocolo IP", "Envia pacotes IP com os números de protocolo indicados (1 = ICMP, 2 = IGMP, 4 = IP-in-IP).")
             .fmt(Fmt::Cat).val(Validator::Protos).root(Hard).ph("1,2,4"),
+        b(Descoberta, "noarp", "--disable-arp-ping", "Desligar o ping ARP/ND", "Na rede local o nmap sempre descobre hosts por ARP (IPv4) ou Neighbor Discovery (IPv6), mesmo com -Pn ou -PE. Esta opção desliga esse comportamento.")
+            .when("Redes com proxy ARP, em que o roteador responde por todos os endereços e todo IP parece ligado."),
+        b(Descoberta, "ignorerst", "--discovery-ignore-rst", "Ignorar RST na descoberta", "Não conta respostas TCP RST como prova de que o host está ligado. Alguns firewalls forjam RST para endereços vazios e o nmap perde tempo com hosts que não existem.")
+            .caution("Combine com outras sondas de descoberta (-PS, -PE...) para não deixar hosts reais de fora."),
         c(Descoberta, "dns", "Resolução de DNS", "Controla se o nmap consulta o DNS para trocar IPs por nomes (DNS reverso).", vec![
             ch("padrao", "Padrão (só quando necessário)", "", "O nmap resolve o nome dos hosts que estão ligados."),
             ch("n", "Nunca (-n)", "-n", "Não consulta DNS. Fica mais rápido e mais discreto; você verá só IPs."),
@@ -426,10 +433,14 @@ fn build() -> Vec<Opt> {
         b(Servicos, "vlight", "--version-light", "Detecção leve (intensidade 2)", "Atalho para --version-intensity 2: rápido, identifica os serviços mais óbvios."),
         b(Servicos, "vall", "--version-all", "Detecção exaustiva (intensidade 9)", "Atalho para --version-intensity 9: tenta todas as sondas em cada porta aberta. Lento, porém o mais completo."),
         b(Servicos, "vtrace", "--version-trace", "Mostrar detalhes da detecção", "Imprime o que o nmap enviou e recebeu durante a detecção de versão. Para depurar resultados estranhos."),
+        b(Servicos, "allports", "--allports", "Versão em todas as portas", "Por padrão a detecção de versão pula a porta 9100, porque muitas impressoras imprimem tudo o que chega nela. Esta opção não pula nenhuma porta.")
+            .caution("Impressoras de rede podem imprimir dezenas de páginas de lixo."),
         b(Servicos, "O", "-O", "Detectar sistema operacional", "Analisa detalhes do tráfego TCP/IP (a \"impressão digital\") para adivinhar se o alvo é Linux, Windows, roteador etc.")
             .root(Hard).when("Para inventariar uma rede.").caution("É uma estimativa e pode errar. Funciona melhor quando há ao menos uma porta aberta e uma fechada."),
         b(Servicos, "osl", "--osscan-limit", "Limitar a detecção de SO", "Só tenta detectar o SO em hosts promissores (com ao menos uma porta aberta e uma fechada). Economiza tempo em redes grandes. Exige -O."),
         b(Servicos, "osg", "--osscan-guess", "Palpites de SO mais agressivos", "Mostra palpites mesmo quando a confiança é baixa. Exige -O."),
+        n(Servicos, "maxostries", "--max-os-tries", "Máx. de tentativas de SO", "Quantas vezes repetir a detecção de SO quando não há uma correspondência perfeita. O padrão é 5 (ou 2 em condições ruins). Exige -O.", 1, 50)
+            .ph("1").when("Use 1 para acelerar scans de SO em redes grandes."),
         b(Servicos, "A", "-A", "Modo agressivo (tudo junto)", "Atalho que liga detecção de SO (-O), de versão (-sV), scripts padrão (-sC) e traceroute (--traceroute).")
             .root(Hard).when("Para um reconhecimento completo de alvos que você está autorizado a testar.").caution("Barulhento e demorado: aparece bastante nos logs e em sistemas de detecção."),
 
@@ -442,6 +453,8 @@ fn build() -> Vec<Opt> {
             .ex(&[("http-title", "um script pelo nome"), ("default,safe", "duas categorias"), ("\"http-*\"", "todos os scripts http-*"), ("\"not intrusive\"", "tudo, menos os intrusivos")]),
         t(Scripts, "scriptargs", "--script-args", "Argumentos dos scripts", "Passa parâmetros aos scripts no formato chave=valor, separados por vírgula.").fmt(Fmt::Eq).ph("http.useragent=Mozilla/5.0"),
         t(Scripts, "scriptargsfile", "--script-args-file", "Argumentos dos scripts (arquivo)", "Lê os argumentos dos scripts de um arquivo.").fmt(Fmt::Eq).ph("args.txt"),
+        tm(Scripts, "scripttimeout", "--script-timeout", "Tempo limite dos scripts", "Interrompe qualquer script que passe deste tempo; o resultado dele não aparece. 0 desliga o limite.")
+            .ph("10m").when("Quando um script lento segura o scan inteiro."),
         b(Scripts, "scripttrace", "--script-trace", "Rastrear a comunicação dos scripts", "Mostra todos os dados enviados e recebidos pelos scripts. Para depurar."),
         b(Scripts, "scriptupdatedb", "--script-updatedb", "Atualizar a base de scripts", "Reconstrói o índice de scripts (script.db). Rode depois de instalar scripts novos. Não faz scan.").standalone(),
         t(Scripts, "scripthelp", "--script-help", "Ajuda de um script", "Mostra a descrição de um script (ou de uma categoria) e sai, sem escanear nada.").fmt(Fmt::Eq).ph("http-title").standalone(),
@@ -494,6 +507,9 @@ fn build() -> Vec<Opt> {
         t(Evasao, "spoofmac", "--spoof-mac", "Falsificar o MAC", "Usa outro endereço MAC. Valores: 0 (aleatório), um MAC completo, um prefixo ou o nome de um fabricante (Apple, Cisco...).")
             .val(Validator::Mac).root(Hard).ph("0"),
         b(Evasao, "badsum", "--badsum", "Checksum inválido", "Envia pacotes com checksum errado. Um host de verdade descarta; firewalls e IDS mal feitos podem responder, revelando que existem.").root(Hard),
+        b(Evasao, "randhosts", "--randomize-hosts", "Embaralhar a ordem dos alvos", "Embaralha os hosts (em grupos de até 16384) antes de escanear. Junto com velocidades baixas, deixa o scan menos óbvio para monitores de rede.")
+            .when("Faixas grandes em testes que pedem discrição."),
+        b(Evasao, "adler32", "--adler32", "Checksum SCTP antigo (Adler32)", "Calcula o checksum SCTP com o algoritmo Adler32, já abandonado, em vez do CRC32C. Só serve para obter resposta de implementações SCTP muito antigas."),
 
         // ---------- SAÍDA ----------
         t(Saida, "oN", "-oN", "Salvar em texto normal", "Mesmo formato que você vê na tela. Informe um nome de arquivo.").ph("scan.txt"),
@@ -530,6 +546,10 @@ fn build() -> Vec<Opt> {
         // ---------- AVANÇADO ----------
         b(Avancado, "six", "-6", "Escanear IPv6", "Ativa o suporte a IPv6. Os alvos devem ser endereços IPv6 ou nomes com registro AAAA."),
         t(Avancado, "datadir", "--datadir", "Pasta de dados do nmap", "Usa uma pasta personalizada para os arquivos de dados (bases de serviços, de SO e scripts).").ph("/opt/nmap/data"),
+        t(Avancado, "servicedb", "--servicedb", "Arquivo de serviços próprio", "Usa este arquivo no lugar do nmap-services (a lista de portas e nomes de serviço). Também liga o scan rápido (-F).").ph("meus-servicos"),
+        t(Avancado, "versiondb", "--versiondb", "Arquivo de sondas de versão próprio", "Usa este arquivo no lugar do nmap-service-probes (as sondas da detecção de versão, -sV).").ph("minhas-sondas"),
+        t(Avancado, "nsock", "--nsock-engine", "Motor de E/S (nsock)", "Força o mecanismo de entrada e saída que o nmap usa por dentro: epoll, kqueue, poll, select ou iocp. Por padrão ele escolhe o melhor disponível (nmap -V lista os que existem).").ph("epoll"),
+        b(Avancado, "releasemem", "--release-memory", "Liberar memória ao sair", "Libera a memória antes de encerrar, para facilitar a caça a vazamentos. Só interessa a quem depura o próprio nmap."),
         c(Avancado, "sendmode", "Camada de envio", "Força como o nmap envia os pacotes.", vec![
             ch("auto", "Automático", "", "O nmap escolhe a melhor opção."),
             ch("eth", "Quadros Ethernet (--send-eth)", "--send-eth", "Envia na camada 2 (Ethernet), em vez de pela camada IP.").hard(),
@@ -543,7 +563,7 @@ fn build() -> Vec<Opt> {
         b(Avancado, "V", "-V", "Mostrar a versão do nmap", "Imprime a versão e sai.").standalone(),
         b(Avancado, "h", "-h", "Mostrar a ajuda do nmap", "Imprime o resumo de opções e sai.").standalone(),
         t(Avancado, "extra", "", "Flags extras (campo livre)", "Qualquer opção que não aparece nas listas, escrita como no terminal. É a válvula de escape para cobrir 100% do nmap. Nunca passa por shell.")
-            .fmt(Fmt::Raw).ph("--nsock-engine epoll").when("Opções novas ou raras de versões recentes do nmap.")
+            .fmt(Fmt::Raw).ph("--deprecated-xml-osclass").when("Opções novas ou raras de versões recentes do nmap.")
             .caution("Não aceita ; & | \\ $ < > ( ) ` (não há shell aqui) nem flags de saída (-oN/-oX/-oG/-oS/-oA) e --stats-every: use a aba Saída."),
     ]
 }
@@ -822,6 +842,19 @@ mod tests {
             "--datadir",
             "-V",
             "-h",
+            "--resolve-all",
+            "--unique",
+            "--disable-arp-ping",
+            "--discovery-ignore-rst",
+            "--allports",
+            "--max-os-tries",
+            "--script-timeout",
+            "--randomize-hosts",
+            "--adler32",
+            "--servicedb",
+            "--versiondb",
+            "--nsock-engine",
+            "--release-memory",
         ];
         let mut have: Vec<&str> = all().iter().map(|o| o.flag).collect();
         for o in all() {

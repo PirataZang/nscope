@@ -392,14 +392,19 @@ pub fn analyze(v: &Values, privileged: bool) -> Vec<Finding> {
             );
         }
     }
-    if (v.on("osl") || v.on("osg")) && !(v.flag("O") || v.flag("A")) {
+    if let Some(id) = ["osl", "osg", "maxostries"].into_iter().find(|i| v.on(i))
+        && !(v.flag("O") || v.flag("A"))
+    {
         add(
             Level::Warn,
-            "--osscan-limit e --osscan-guess só funcionam junto com -O (ou -A).".into(),
-            Some(if v.on("osl") { "osl" } else { "osg" }),
+            "--osscan-limit, --osscan-guess e --max-os-tries só funcionam junto com -O (ou -A)."
+                .into(),
+            Some(id),
         );
     }
-    if ["vint", "vlight", "vall", "vtrace"].iter().any(|i| v.on(i))
+    if ["vint", "vlight", "vall", "vtrace", "allports"]
+        .iter()
+        .any(|i| v.on(i))
         && !(v.flag("sV") || v.flag("A"))
     {
         add(

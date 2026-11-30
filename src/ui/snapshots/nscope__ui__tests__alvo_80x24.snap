@@ -14,14 +14,14 @@ expression: out
 │[ ] Alvos aleatórios              10││                                        │
 │[ ] Excluir alvos     192.168.0.1,1…││O QUE FAZ                               │
 │[ ] Excluir alvos (arqu… excluir.txt││Quem será escaneado: um IP, um nome de  │
-└────────────────────────────────────┘│máquina, uma rede inteira (CIDR) ou uma │
-┌ Formatos aceitos ──────────────────┐│faixa. Separe vários alvos com espaço ou│
-│192.168.0.10      um único IP       ││vírgula.                                │
-│servidor.local    um nome de máquin…││                                        │
-│192.168.0.0/24    a rede inteira: 2…││QUANDO USAR                             │
-│192.168.0.1-50    uma faixa de IPs  ││Sempre, a não ser que você use uma lista│
-│192.168.0-3.1     octeto variável: …││em arquivo (-iL) ou alvos aleatórios    │
-│10.0.0.5 10.0.0.9 vários alvos, sep…││(-iR).                                  │
+│[ ] Escanear todos os IPs de um no… ││máquina, uma rede inteira (CIDR) ou uma │
+└────────────────────────────────────┘│faixa. Separe vários alvos com espaço ou│
+┌ Formatos aceitos ──────────────────┐│vírgula.                                │
+│192.168.0.10      um único IP       ││                                        │
+│servidor.local    um nome de máquin…││QUANDO USAR                             │
+│192.168.0.0/24    a rede inteira: 2…││Sempre, a não ser que você use uma lista│
+│192.168.0.1-50    uma faixa de IPs  ││em arquivo (-iL) ou alvos aleatórios    │
+│192.168.0-3.1     octeto variável: …││(-iR).                                  │
 └────────────────────────────────────┘└────────────────────────────────────────┘
  Comando final ─────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap -sV -oA relatorio scanme.nmap.org

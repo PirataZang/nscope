@@ -5,6 +5,8 @@ use super::catalog::Values;
 
 pub struct Noise {
     pub level: u8,
+    /// Pontuação antes de limitar a 0..5: mostra se uma opção soma ou tira ruído mesmo nos extremos.
+    pub score: i32,
     pub label: &'static str,
     pub reasons: Vec<&'static str>,
 }
@@ -29,6 +31,7 @@ pub fn estimate(v: &Values) -> Noise {
     if tec == "sL" {
         return Noise {
             level: 0,
+            score: 0,
             label: LABELS[0],
             reasons: vec!["não envia pacotes aos alvos"],
         };
@@ -77,15 +80,20 @@ pub fn estimate(v: &Values) -> Noise {
     match v.get("T") {
         "T4" => add(1, "velocidade agressiva"),
         "T5" => add(2, "velocidade insana"),
-        "T0" | "T1" | "T2" => add(-1, "velocidade baixa"),
+        "T0" | "T1" => add(-2, "velocidade muito baixa"),
+        "T2" => add(-1, "velocidade baixa"),
         _ => {}
     }
     if v.flag("f") || !v.text("mtu").is_empty() {
         add(-1, "pacotes fragmentados");
     }
+    if !v.text("scandelay").is_empty() || !v.text("maxrate").is_empty() {
+        add(-1, "ritmo limitado");
+    }
     let level = n.clamp(0, 5) as u8;
     Noise {
         level,
+        score: n,
         label: LABELS[usize::from(level)],
         reasons: why,
     }
@@ -113,6 +121,11 @@ mod tests {
         assert_eq!(n(&[("tec", "sS"), ("Pn", "1"), ("T", "T2"), ("f", "1")]), 0);
         assert_eq!(n(&[("sU", "1"), ("pmode", "top"), ("topn", "500")]), 3);
         assert_eq!(n(&[("sV", "1"), ("script", "vuln")]), 5);
+        assert_eq!(
+            n(&[("sU", "1"), ("O", "1"), ("T", "T2"), ("pmode", "F")]),
+            2
+        );
+        assert_eq!(n(&[("O", "1"), ("T", "T1"), ("scandelay", "1s")]), 0);
     }
 
     #[test]

@@ -41,6 +41,8 @@
 | `-PP` | Ping ICMP timestamp | Pede a hora ao host por ICMP. Alguns firewalls bloqueiam o echo, mas deixam esta consulta passar. | melhor com |
 | `-PM` | Ping ICMP máscara de rede | Pede a máscara de rede por ICMP address mask. Mais um jeito de achar hosts que ignoram o ping comum. | melhor com |
 | `-PO` | Ping por protocolo IP | Envia pacotes IP com os números de protocolo indicados (1 = ICMP, 2 = IGMP, 4 = IP-in-IP). | exige |
+| `--disable-arp-ping` | Desligar o ping ARP/ND | Na rede local o nmap sempre descobre hosts por ARP (IPv4) ou Neighbor Discovery (IPv6), mesmo com -Pn ou -PE. Esta opção desliga esse comportamento. |  |
+| `--discovery-ignore-rst` | Ignorar RST na descoberta | Não conta respostas TCP RST como prova de que o host está ligado. Alguns firewalls forjam RST para endereços vazios e o nmap perde tempo com hosts que não existem. |  |
 | — | Resolução de DNS | Controla se o nmap consulta o DNS para trocar IPs por nomes (DNS reverso). |  |
 | ↳ (padrão) | Padrão (só quando necessário) | O nmap resolve o nome dos hosts que estão ligados. |  |
 | ↳ `-n` | Nunca (-n) | Não consulta DNS. Fica mais rápido e mais discreto; você verá só IPs. |  |
@@ -75,9 +77,11 @@
 | `--version-light` | Detecção leve (intensidade 2) | Atalho para --version-intensity 2: rápido, identifica os serviços mais óbvios. |  |
 | `--version-all` | Detecção exaustiva (intensidade 9) | Atalho para --version-intensity 9: tenta todas as sondas em cada porta aberta. Lento, porém o mais completo. |  |
 | `--version-trace` | Mostrar detalhes da detecção | Imprime o que o nmap enviou e recebeu durante a detecção de versão. Para depurar resultados estranhos. |  |
+| `--allports` | Versão em todas as portas | Por padrão a detecção de versão pula a porta 9100, porque muitas impressoras imprimem tudo o que chega nela. Esta opção não pula nenhuma porta. |  |
 | `-O` | Detectar sistema operacional | Analisa detalhes do tráfego TCP/IP (a "impressão digital") para adivinhar se o alvo é Linux, Windows, roteador etc. | exige |
 | `--osscan-limit` | Limitar a detecção de SO | Só tenta detectar o SO em hosts promissores (com ao menos uma porta aberta e uma fechada). Economiza tempo em redes grandes. Exige -O. |  |
 | `--osscan-guess` | Palpites de SO mais agressivos | Mostra palpites mesmo quando a confiança é baixa. Exige -O. |  |
+| `--max-os-tries` | Máx. de tentativas de SO | Quantas vezes repetir a detecção de SO quando não há uma correspondência perfeita. O padrão é 5 (ou 2 em condições ruins). Exige -O. |  |
 | `-A` | Modo agressivo (tudo junto) | Atalho que liga detecção de SO (-O), de versão (-sV), scripts padrão (-sC) e traceroute (--traceroute). | exige |
 
 ## Scripts (NSE)
@@ -88,6 +92,7 @@
 | `--script` | Scripts específicos | Roda scripts NSE por nome, categoria (default, safe, vuln...), padrão com * ou caminho. Combine com vírgula; use and, or e not para expressões. Use o navegador de scripts abaixo (Enter/Espaço) para montar a lista. |  |
 | `--script-args` | Argumentos dos scripts | Passa parâmetros aos scripts no formato chave=valor, separados por vírgula. |  |
 | `--script-args-file` | Argumentos dos scripts (arquivo) | Lê os argumentos dos scripts de um arquivo. |  |
+| `--script-timeout` | Tempo limite dos scripts | Interrompe qualquer script que passe deste tempo; o resultado dele não aparece. 0 desliga o limite. |  |
 | `--script-trace` | Rastrear a comunicação dos scripts | Mostra todos os dados enviados e recebidos pelos scripts. Para depurar. |  |
 | `--script-updatedb` | Atualizar a base de scripts | Reconstrói o índice de scripts (script.db). Rode depois de instalar scripts novos. Não faz scan. |  |
 | `--script-help` | Ajuda de um script | Mostra a descrição de um script (ou de uma categoria) e sai, sem escanear nada. |  |
@@ -137,6 +142,8 @@
 | `--ttl` | TTL dos pacotes | Define o tempo de vida (TTL) dos pacotes IP. Afeta até quantos roteadores eles chegam. |  |
 | `--spoof-mac` | Falsificar o MAC | Usa outro endereço MAC. Valores: 0 (aleatório), um MAC completo, um prefixo ou o nome de um fabricante (Apple, Cisco...). | exige |
 | `--badsum` | Checksum inválido | Envia pacotes com checksum errado. Um host de verdade descarta; firewalls e IDS mal feitos podem responder, revelando que existem. | exige |
+| `--randomize-hosts` | Embaralhar a ordem dos alvos | Embaralha os hosts (em grupos de até 16384) antes de escanear. Junto com velocidades baixas, deixa o scan menos óbvio para monitores de rede. |  |
+| `--adler32` | Checksum SCTP antigo (Adler32) | Calcula o checksum SCTP com o algoritmo Adler32, já abandonado, em vez do CRC32C. Só serve para obter resposta de implementações SCTP muito antigas. |  |
 
 ## Saída e relatórios
 
@@ -176,6 +183,10 @@
 |---|---|---|---|
 | `-6` | Escanear IPv6 | Ativa o suporte a IPv6. Os alvos devem ser endereços IPv6 ou nomes com registro AAAA. |  |
 | `--datadir` | Pasta de dados do nmap | Usa uma pasta personalizada para os arquivos de dados (bases de serviços, de SO e scripts). |  |
+| `--servicedb` | Arquivo de serviços próprio | Usa este arquivo no lugar do nmap-services (a lista de portas e nomes de serviço). Também liga o scan rápido (-F). |  |
+| `--versiondb` | Arquivo de sondas de versão próprio | Usa este arquivo no lugar do nmap-service-probes (as sondas da detecção de versão, -sV). |  |
+| `--nsock-engine` | Motor de E/S (nsock) | Força o mecanismo de entrada e saída que o nmap usa por dentro: epoll, kqueue, poll, select ou iocp. Por padrão ele escolhe o melhor disponível (nmap -V lista os que existem). |  |
+| `--release-memory` | Liberar memória ao sair | Libera a memória antes de encerrar, para facilitar a caça a vazamentos. Só interessa a quem depura o próprio nmap. |  |
 | — | Camada de envio | Força como o nmap envia os pacotes. |  |
 | ↳ (padrão) | Automático | O nmap escolhe a melhor opção. |  |
 | ↳ `--send-eth` | Quadros Ethernet (--send-eth) | Envia na camada 2 (Ethernet), em vez de pela camada IP. | exige |
@@ -197,3 +208,5 @@
 | `-iR` | Alvos aleatórios | Escolhe N endereços IP aleatórios da internet para escanear. |  |
 | `--exclude` | Excluir alvos | Retira hosts ou redes do scan (separe por vírgula). Ideal para proteger o seu próprio IP ou servidores críticos que não podem ser incomodados. |  |
 | `--excludefile` | Excluir alvos (arquivo) | Igual a --exclude, mas lê a lista de um arquivo. |  |
+| `--resolve-all` | Escanear todos os IPs de um nome | Se um nome (ex.: site.com) aponta para vários IPs, escaneia todos. Por padrão o nmap usa só o primeiro. |  |
+| `--unique` | Escanear cada IP uma só vez | Quando faixas se sobrepõem ou nomes diferentes apontam para o mesmo IP, escaneia esse IP uma vez só. Por padrão ele é escaneado tantas vezes quanto aparece. |  |

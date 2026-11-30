@@ -6,7 +6,7 @@ use crate::nmap::analyze::{self, Finding};
 use crate::nmap::catalog::{self, Kind, Opt, Section, Values};
 use crate::nmap::command::{self, Token};
 use crate::nmap::knowledge::{self, Risk};
-use crate::nmap::profiles::{self, PROFILES};
+use crate::nmap::profiles::{self, ADDONS, PROFILES};
 use crate::nmap::runner::{self, MAX_LOG_LINES, Outcome, Plan, Runner};
 use crate::nmap::xml::{Port, ScanResult};
 use crate::report::{self, Execution};
@@ -132,6 +132,8 @@ pub enum Hit {
     /// Linha do histórico de execuções (Resultados).
     Exec(usize),
     EditCmd,
+    /// Recurso da aba Editar (liga/desliga).
+    Addon(usize),
     Host(usize),
     Port(usize),
     Run,
@@ -163,8 +165,8 @@ pub struct App {
     pub values: Values,
     pub tab: Tab,
     pub sub: usize,
-    cursors: [usize; 13],
-    pub list_offset: [usize; 13],
+    cursors: [usize; 14],
+    pub list_offset: [usize; 14],
     pub detail_scroll: usize,
     pub pieces_scroll: usize,
     pub edit: Option<Edit>,
@@ -204,6 +206,7 @@ pub struct App {
 const KEY_PROFILES: usize = 10;
 const KEY_FINDINGS: usize = 11;
 const KEY_HELP: usize = 12;
+pub const KEY_ADDONS: usize = 13;
 
 fn classify(text: &str, is_err: bool) -> LogKind {
     let t = text.trim_start();
@@ -256,8 +259,8 @@ impl App {
             values: Values::default(),
             tab: Tab::Alvo,
             sub: 0,
-            cursors: [0; 13],
-            list_offset: [0; 13],
+            cursors: [0; 14],
+            list_offset: [0; 14],
             detail_scroll: 0,
             pieces_scroll: 0,
             edit: None,
@@ -314,6 +317,7 @@ impl App {
             Tab::Configurar => 1 + self.sub,
             Tab::Perfis => KEY_PROFILES,
             Tab::Ajuda => KEY_HELP,
+            Tab::Editar => KEY_ADDONS,
             _ => KEY_FINDINGS,
         }
     }
@@ -469,7 +473,12 @@ impl App {
                 }
                 self.detail_scroll = 0;
             }
-            Tab::Editar => self.detail_scroll = (self.detail_scroll as isize + d).max(0) as usize,
+            Tab::Editar => {
+                let n = (self.cursor() as isize + d).clamp(0, ADDONS.len() as isize - 1) as usize;
+                let keep = self.detail_scroll;
+                self.set_cursor(n);
+                self.detail_scroll = keep;
+            }
             Tab::Ajuda => {
                 let n = i18n::help().len() as isize;
                 self.set_cursor((self.cursor() as isize + d).clamp(0, n - 1) as usize);
@@ -578,6 +587,25 @@ impl App {
             format!(
                 "Perfil \"{}\" aplicado. Ajuste em Configurar (3) ou revise em Comando (4).",
                 p.name
+            ),
+        );
+    }
+
+    /// Liga ou desliga um recurso da aba Editar e diz o efeito na visibilidade.
+    fn toggle_addon(&mut self, i: usize) {
+        let Some(a) = ADDONS.get(i) else { return };
+        let was = a.on(&self.values);
+        self.values = a.toggle(&self.values);
+        let nz = crate::nmap::noise::estimate(&self.values);
+        self.say(
+            Lvl::Ok,
+            format!(
+                "{} {} ({}). Visibilidade agora: {} {}.",
+                if was { "Removido" } else { "Adicionado" },
+                a.flag(),
+                a.label,
+                crate::nmap::noise::meter(nz.level),
+                nz.label
             ),
         );
     }
@@ -887,7 +915,8 @@ impl App {
                 self.clear_selected()
             }
             (Tab::Perfis, KeyCode::Enter | KeyCode::Char(' ')) => self.apply_profile(self.cursor()),
-            (Tab::Editar, KeyCode::Enter | KeyCode::Char('e')) => self.start_cmd_edit(),
+            (Tab::Editar, KeyCode::Enter | KeyCode::Char(' ')) => self.toggle_addon(self.cursor()),
+            (Tab::Editar, KeyCode::Char('e')) => self.start_cmd_edit(),
             (Tab::Comando, KeyCode::Enter | KeyCode::Char('g')) => {
                 if let Some(id) = self.findings().get(self.cursor()).and_then(|f| f.opt) {
                     self.goto_opt(id);
@@ -1032,6 +1061,10 @@ impl App {
                     Some(Hit::Tab(i)) => self.set_tab(Tab::ALL[i.min(Tab::ALL.len() - 1)]),
                     Some(Hit::HelpSection(i)) => self.set_cursor(i),
                     Some(Hit::EditCmd) => self.start_cmd_edit(),
+                    Some(Hit::Addon(i)) => {
+                        self.set_cursor(i);
+                        self.toggle_addon(i);
+                    }
                     Some(Hit::Sub(i)) => {
                         self.sub = i.min(Section::CONFIG.len() - 1);
                         self.detail_scroll = 0;
@@ -1309,7 +1342,7 @@ mod tests {
         let mut a = app();
         key(&mut a, KeyCode::Char('5'));
         assert_eq!(a.tab, Tab::Editar);
-        key(&mut a, KeyCode::Enter);
+        key(&mut a, KeyCode::Char('e'));
         assert_eq!(
             a.cmd_edit.as_ref().unwrap().input.value(),
             "nmap scanme.nmap.org"
@@ -1323,10 +1356,28 @@ mod tests {
         key(&mut a, KeyCode::Backspace);
         key(&mut a, KeyCode::Enter);
         assert!(a.cmd_edit.is_none() && a.values.flag("sV"));
-        key(&mut a, KeyCode::Enter);
+        key(&mut a, KeyCode::Char('e'));
         typ(&mut a, " -O");
         key(&mut a, KeyCode::Esc);
         assert_eq!(a.command_text(), "nmap -p 22 -sV scanme.nmap.org");
+    }
+
+    #[test]
+    fn editar_liga_recursos_com_enter_e_mostra_o_ruido() {
+        let mut a = app();
+        key(&mut a, KeyCode::Char('5'));
+        let pos = |l: &str| ADDONS.iter().position(|x| x.label == l).unwrap();
+        for l in ["UDP", "Sistema operacional", "Educada"] {
+            while a.cursor() < pos(l) {
+                key(&mut a, KeyCode::Down);
+            }
+            key(&mut a, KeyCode::Enter);
+        }
+        assert_eq!(a.command_text(), "nmap -sU -O -T2 scanme.nmap.org");
+        assert!(a.flash_active().unwrap().msg.contains("Visibilidade agora"));
+        key(&mut a, KeyCode::Char(' '));
+        assert_eq!(a.values.get("T"), "def", "de novo desliga");
+        assert!(a.cmd_edit.is_none());
     }
 
     #[test]

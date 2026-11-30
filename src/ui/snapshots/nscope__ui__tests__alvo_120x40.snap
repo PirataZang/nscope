@@ -14,18 +14,18 @@ expression: out
 │[ ] Alvos aleatórios -iR                      10││                                                                    │
 │[ ] Excluir alvos --exclude  192.168.0.1,192.16…││O QUE FAZ                                                           │
 │[ ] Excluir alvos (arquivo)          excluir.txt││Quem será escaneado: um IP, um nome de máquina, uma rede inteira    │
-└────────────────────────────────────────────────┘│(CIDR) ou uma faixa. Separe vários alvos com espaço ou vírgula.     │
-┌ Formatos aceitos ──────────────────────────────┐│                                                                    │
-│192.168.0.10      um único IP                   ││QUANDO USAR                                                         │
-│servidor.local    um nome de máquina (DNS)      ││Sempre, a não ser que você use uma lista em arquivo (-iL) ou alvos  │
-│192.168.0.0/24    a rede inteira: 256 endereços ││aleatórios (-iR).                                                   │
-│192.168.0.1-50    uma faixa de IPs              ││                                                                    │
-│192.168.0-3.1     octeto variável: quatro redes ││CUIDADO                                                             │
-│10.0.0.5 10.0.0.9 vários alvos, separados por e…││Escaneie apenas o que você possui ou tem autorização por escrito    │
-│2001:db8::1       um endereço IPv6 (use também …││para testar. Para praticar, o projeto Nmap permite escanear         │
-│Até 64 alvos; nenhum pode começar com "-".      ││scanme.nmap.org.                                                    │
-│                                                ││                                                                    │
-│                                                ││NESTE MOMENTO                                                       │
+│[ ] Escanear todos os IPs de um nome            ││(CIDR) ou uma faixa. Separe vários alvos com espaço ou vírgula.     │
+│[ ] Escanear cada IP uma só vez --unique        ││                                                                    │
+└────────────────────────────────────────────────┘│QUANDO USAR                                                         │
+┌ Formatos aceitos ──────────────────────────────┐│Sempre, a não ser que você use uma lista em arquivo (-iL) ou alvos  │
+│192.168.0.10      um único IP                   ││aleatórios (-iR).                                                   │
+│servidor.local    um nome de máquina (DNS)      ││                                                                    │
+│192.168.0.0/24    a rede inteira: 256 endereços ││CUIDADO                                                             │
+│192.168.0.1-50    uma faixa de IPs              ││Escaneie apenas o que você possui ou tem autorização por escrito    │
+│192.168.0-3.1     octeto variável: quatro redes ││para testar. Para praticar, o projeto Nmap permite escanear         │
+│10.0.0.5 10.0.0.9 vários alvos, separados por e…││scanme.nmap.org.                                                    │
+│2001:db8::1       um endereço IPv6 (use também …││                                                                    │
+│Até 64 alvos; nenhum pode começar com "-".      ││NESTE MOMENTO                                                       │
 │                                                ││scanme.nmap.org                                                     │
 │                                                ││                                                                    │
 │                                                ││COMO MUDAR                                                          │

@@ -13,15 +13,15 @@ expression: out
 │[ │ -PU                Ping UDP (portas)                  Descoberta       │  │
 │[ │ -sU                Escanear também UDP                Técnica          │  │
 │[ │ --exclude-ports    Excluir portas                     Portas           │  │
-│[ │ -A                 Modo agressivo (tudo junto)        Serviços e SO    │  │
-└──│ --script-help      Ajuda de um script                 Scripts          │a │
-┌ F│ --defeat-icmp-rat… Ignorar limite de ICMP             Tempo            │ou│
+│[ │ --allports         Versão em todas as portas          Serviços e SO    │  │
+│[ │ -A                 Modo agressivo (tudo junto)        Serviços e SO    │a │
+└──│ --script-help      Ajuda de um script                 Scripts          │ou│
+┌ F│ --defeat-icmp-rat… Ignorar limite de ICMP             Tempo            │  │
 │19│ -h                 Mostrar a ajuda do nmap            Avançado         │  │
 │se│↑↓ escolher · Enter ir · Esc fechar                                     │  │
-│19└────────────────────────────────────────────────────────────────────────┘  │
-│192.168.0.1-50    uma faixa de IPs  ││Sempre, a não ser que você use uma lista│
-│192.168.0-3.1     octeto variável: …││em arquivo (-iL) ou alvos aleatórios    │
-│10.0.0.5 10.0.0.9 vários alvos, sep…││(-iR).                                  │
+│19└────────────────────────────────────────────────────────────────────────┘ta│
+│192.168.0.1-50    uma faixa de IPs  ││em arquivo (-iL) ou alvos aleatórios    │
+│192.168.0-3.1     octeto variável: …││(-iR).                                  │
 └────────────────────────────────────┘└────────────────────────────────────────┘
  Comando final ─────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap scanme.nmap.org

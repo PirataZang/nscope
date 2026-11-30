@@ -216,7 +216,7 @@ As abas seguem a ordem de uso. Aperte o número para ir direto a cada uma.
 | **2 Perfis** | Aplique uma receita pronta. ★ *Padrão com serviços* é a recomendada para começar. |
 | **3 Configurar** | Ajuste opção por opção, se quiser. O painel da direita explica a opção selecionada. |
 | **4 Comando** | Revise o comando final, o resumo "na prática", a visibilidade estimada e os avisos (`Enter` leva até a opção responsável). |
-| **5 Editar** | Opcional: aperte `Enter`, apague com `Ctrl+U` e digite ou cole qualquer comando do nmap. Cada parte é explicada embaixo enquanto você digita, e as outras abas passam a refletir o comando novo. `Enter` aplica, `Esc` desfaz. |
+| **5 Editar** | Opcional: na lista *Adicionar ao comando*, `Enter` liga e desliga recursos (UDP, SO, velocidade, sem ping...) e cada um mostra com ▲ ou ▼ quanto soma ou tira da visibilidade. Para escrever à mão, aperte `e`, apague com `Ctrl+U` e digite ou cole qualquer comando do nmap. Cada parte é explicada enquanto você digita. `Enter` aplica, `Esc` desfaz. |
 | **6 Execução** | `r` executa, `c` cancela. A saída do nmap aparece ao vivo. |
 | **7 Resultados** | Cada execução da sessão fica na lista *Execuções*: escolha uma com `←` e `↑` `↓` para ver os hosts e portas dela. `s` salva o histórico inteiro (veja abaixo). |
 | **8 Ajuda** | Tópicos à esquerda (atalhos, estados de porta, glossário, instalação), conteúdo à direita. |
@@ -231,7 +231,7 @@ Para abrir um XML que você já tem: `nscope --open scan.xml`. Para só imprimir
 | **Comando sempre visível** | Barra fixa e colorida, com cópia por tecla (`y`). |
 | **Cole o seu comando** | A aba Editar aceita qualquer comando do nmap e explica parte por parte. |
 | **Avisos antes de rodar** | Privilégio, conflito, escopo e risco aparecem **antes** de executar. Alvo fora de rede privada ganha um aviso na aba Alvo. |
-| **~110 opções** | Cada uma em sua tela, 16 perfis prontos e um campo livre para qualquer flag nova ou rara. Veja o [catálogo](docs/CATALOGO.md). |
+| **114 opções** | Todas as do manual oficial do nmap 7.94, cada uma em sua tela e na referência da Ajuda, 26 perfis prontos e um campo livre para qualquer flag nova ou rara. Veja o [catálogo](docs/CATALOGO.md). |
 | **Teclado primeiro, mouse opcional** | Funciona com `NO_COLOR` e em terminais de 16 cores. |
 | **Busca global** | `/` encontra qualquer opção por nome, flag ou descrição e leva até ela. |
 | **Histórico da sessão** | Toda execução fica guardada enquanto o nscope está aberto. `s` salva tudo numa pasta organizada, sem sobrescrever nada. |
@@ -286,7 +286,7 @@ Um scan de verdade contra `scanme.nmap.org`: alvo, perfil, comando explicado, ex
 <sub><a href="docs/media/fluxo.mp4">▶ Assistir em MP4 (1080p, 30 fps)</a></sub>
 </div>
 
-### 2. Mais de 110 opções, todas explicadas
+### 2. Todas as opções do nmap, explicadas
 
 Cada opção diz **o que faz, quando usar e o cuidado**. O comando muda na hora, e a busca (`/`) acha qualquer opção por nome, flag ou descrição.
 
@@ -378,29 +378,29 @@ $ nmap -sV -oA relatorio scanme.nmap.org
  ↑↓ avisos  Enter ir à opção  PgUp/PgDn rolar pedaços  Tab abas  / buscar
 ```
 
-**Editar** (comando digitado à mão, explicado parte por parte):
+**Editar** (recursos com efeito na visibilidade e comando digitado à mão, explicado parte por parte):
 ```text
  nscope · TUI do nmap · nmap 7.95                    Privilégios: usuário comum
  1 Alvo 2 Perfis 3 Config 4 Comando✘ 5 Editar 6 Execução 7 Resultados 8 Ajuda
 ┌ Comando (editando) ──────────────────────────────────────────────────────────┐
 │$ nmap scanme.nmap.org -sU --flag-nova=2                                      │
 │                                                                              │
+│Visibilidade ███░░ alta · UDP gera muito tráfego, 1000 portas                 │
 │✔ Comando entendido. Enter aplica · Esc desfaz tudo                           │
 └──────────────────────────────────────────────────────────────────────────────┘
-┌ O que este comando faz (↑↓ rola) ────────────────────────────────────────────┐
-│CADA PARTE DO COMANDO                                                         │
-│nmap             o programa que faz o scan                                    │
-│-sU              Testa portas UDP (DNS 53, SNMP 161, DHCP, NTP...). Pode ser  │
-│                 combinado com uma técnica TCP. Sozinho, escaneia só UDP.     │
-│--flag-nova=2    Opção que o nscope não explica: vai para o nmap do jeito que │
-│                 foi digitada (campo Flags extras).                           │
-│scanme.nmap.org  Alvo: o endereço, nome ou rede que será examinado.           │
-│                                                                              │
-│AVISOS E PROBLEMAS · 1 ERRO                                                   │
-│✘ Escanear também UDP (-sU) exige privilégios de administrador. Rode o nscope │
-│  com sudo (ou, no Windows, como administrador) ou escolha outra opção.       │
-│                                                                              │
-└──────────────────────────────────────────────────────────────────────────────┘
+┌ Adicionar ao comando ────────────┐┌ O que este comando faz (PgDn rola) ──────┐
+│TÉCNICA                           ││CADA PARTE DO COMANDO                     │
+│[ ] SYN meio-aberto -sS          ·││nmap             o programa que faz o scan│
+│[ ] Conexão completa -sT        ▲1││-sU              Testa portas UDP (DNS 53,│
+│[ ] Só descobrir hosts -sn      ▼2││                 SNMP 161, DHCP, NTP...). │
+│[x] UDP -sU                     ▼1││                 Pode ser combinado com   │
+│[ ] ACK (firewall) -sA           ·││                 uma técnica TCP. Sozinho,│
+│DETECÇÃO                          ││                 escaneia só UDP.         │
+│[ ] Sistema operacional -O      ▲1││--flag-nova=2    Opção que o nscope não   │
+│[ ] Versão dos serviços -sV     ▲1││                 explica: vai para o nmap │
+│[ ] Scripts padrão -sC          ▲1││                 do jeito que foi digitada│
+│[ ] Rota até o alvo --tracerou…  ·││                 (campo Flags extras).    │
+└──────────────────────────────────┘└──────────────────────────────────────────┘
  Comando final ─────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap -sU --flag-nova=2 scanme.nmap.org
  Enter aplicar  Esc desfazer  ←→ Home End mover  Ctrl+U apagar tudo
@@ -441,8 +441,9 @@ $ nmap -sV -oA relatorio scanme.nmap.org
 ## Recursos
 
 - 8 telas: Alvo · Perfis · Configurar (Descoberta · Técnica · Portas · Serviços e SO · Scripts · Tempo · Evasão · Saída · Avançado) · Comando · Editar · Execução · Resultados · Ajuda.
-- Aba Editar: lê um comando do nmap digitado ou colado (sem shell), converte nas opções do nscope e explica cada parte. Flags desconhecidas vão para o campo de flags extras.
-- 16 perfis prontos (descobrir hosts, padrão com serviços, vulnerabilidades, discreto, UDP, firewall, web, SMB, IPv6, relatórios...).
+- Aba Editar: liga e desliga recursos (UDP, SO, velocidade, discrição...) mostrando o efeito de cada um na visibilidade; também lê um comando do nmap digitado ou colado (sem shell), converte nas opções do nscope e explica cada parte. Flags desconhecidas vão para o campo de flags extras.
+- Ajuda com a referência de todas as opções do nmap, seção por seção, conferida com o manual oficial.
+- 26 perfis prontos (descobrir hosts, padrão com serviços, sistema operacional, SO discreto, TCP+UDP+SO discreto, rota, vulnerabilidades, discreto, UDP, firewall, web, SMB, bancos de dados, acesso remoto, IPv6, relatórios...).
 - Navegador de scripts NSE (categorias e scripts populares, com marcação de risco).
 - Análise antes de executar: erros (bloqueiam), avisos e informações; opções que exigem admin viram erro com "rode com sudo".
 - Resultados do XML: hosts, portas (cores por estado, "Não exibidas: N portas closed"), SO, rota, scripts e uma base local de portas comuns com nível de atenção.

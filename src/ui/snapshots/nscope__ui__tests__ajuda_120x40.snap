@@ -4,41 +4,41 @@ expression: out
 ---
  nscope · TUI do nmap · nmap 7.95                                                            Privilégios: usuário comum
  1 Alvo  2 Perfis  3 Configurar  4 Comando  5 Editar  6 Execução  7 Resultados  8 Ajuda
-┌ Tópicos ────────────────┐┌ Primeiros passos ─────────────────────────────────────────────────────────────────────────┐
-│ Primeiros passos        ││O caminho normal é ir da aba 1 até a 7, nesta ordem:                                       │
-│ Atalhos de teclado      ││                                                                                           │
-│ Estados de porta        ││1 Alvo        diga o que escanear: um IP, um nome ou uma rede.                             │
-│ Qual técnica escolher   ││2 Perfis      escolha uma receita pronta. ★ Padrão com serviços é um bom começo.           │
-│ Privilégios             ││3 Configurar  ajuste opção por opção, se quiser. Cada uma explica o que faz, quando usar e │
-│ Glossário               ││              o cuidado.                                                                   │
-│ Uso responsável         ││4 Comando     revise o comando final. Cada pedaço é explicado e os avisos aparecem antes de│
-│ Instalar o nmap         ││              executar.                                                                    │
-│                         ││5 Editar      opcional: digite ou cole um comando do nmap e veja a explicação de cada      │
-│                         ││              parte.                                                                       │
-│                         ││6 Execução    pressione r e acompanhe a saída do nmap.                                     │
-│                         ││7 Resultados  navegue pelos hosts e portas encontrados.                                    │
-│                         ││                                                                                           │
-│                         ││O comando montado fica sempre visível na barra de baixo, em qualquer aba.                  │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-│                         ││                                                                                           │
-└─────────────────────────┘└───────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Tópicos ──────────────┐┌ Primeiros passos ───────────────────────────────────────────────────────────────────────────┐
+│ Primeiros passos      ││O caminho normal é ir da aba 1 até a 7, nesta ordem:                                         │
+│ Atalhos de teclado    ││                                                                                             │
+│ Estados de porta      ││1 Alvo        diga o que escanear: um IP, um nome ou uma rede.                               │
+│ Qual técnica escolher ││2 Perfis      escolha uma receita pronta. ★ Padrão com serviços é um bom começo.             │
+│ Opções do nmap        ││3 Configurar  ajuste opção por opção, se quiser. Cada uma explica o que faz, quando usar e o │
+│   Alvo                ││              cuidado.                                                                       │
+│   Descoberta de hosts ││4 Comando     revise o comando final. Cada pedaço é explicado e os avisos aparecem antes de  │
+│   Técnica de scan     ││              executar.                                                                      │
+│   Portas              ││5 Editar      opcional: ligue recursos (UDP, SO, velocidade...) vendo o efeito na            │
+│   Serviços e SO       ││              visibilidade, ou digite um comando do nmap e veja a explicação de cada parte.  │
+│   Scripts (NSE)       ││6 Execução    pressione r e acompanhe a saída do nmap.                                       │
+│   Tempo e desempenho  ││7 Resultados  navegue pelos hosts e portas encontrados.                                      │
+│   Evasão e firewall   ││                                                                                             │
+│   Saída e relatórios  ││O comando montado fica sempre visível na barra de baixo, em qualquer aba.                    │
+│   Avançado            ││                                                                                             │
+│ Privilégios           ││                                                                                             │
+│ Glossário             ││                                                                                             │
+│ Uso responsável       ││                                                                                             │
+│ Instalar o nmap       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+│                       ││                                                                                             │
+└───────────────────────┘└─────────────────────────────────────────────────────────────────────────────────────────────┘
  Comando final ─────────────────────────────────────────────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap -sV -oA relatorio scanme.nmap.org
  ↑↓ tópico  PgUp/PgDn rolar  Tab abas  / buscar  r executar  y copiar  ? ajuda  q sair

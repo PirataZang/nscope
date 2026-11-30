@@ -23,6 +23,8 @@ pub const TABS_SHORT: [&str; 8] = [
     "Ajuda",
 ];
 
+use crate::nmap::catalog::{self, Opt, Section};
+
 pub const TITLE: &str = "nscope";
 pub const PRIV_ADMIN: &str = "administrador";
 pub const PRIV_USER: &str = "usuário comum";
@@ -117,7 +119,12 @@ pub fn footer(tab: usize) -> Vec<(&'static str, &'static str)> {
             ("Enter", "ir à opção"),
             ("PgUp/PgDn", "rolar pedaços"),
         ],
-        4 => vec![("Enter", "editar comando"), ("↑↓", "rolar")],
+        4 => vec![
+            ("↑↓", "recurso"),
+            ("Enter", "liga/desliga"),
+            ("e", "editar texto"),
+            ("PgUp/PgDn", "rolar"),
+        ],
         5 => vec![
             ("r", "executar"),
             ("c", "cancelar"),
@@ -163,13 +170,16 @@ pub enum Help {
     Heading(&'static str),
     Para(&'static str),
     Item(&'static str, &'static str),
+    /// Uma opção do catálogo: exemplo de uso, o que faz, quando usar e cuidado.
+    Opt(&'static Opt),
     Blank,
 }
 
 /// Tópicos da Ajuda: (título, conteúdo). A lista de tópicos fica à esquerda na tela.
-pub fn help() -> Vec<(&'static str, Vec<Help>)> {
+/// O último é sempre "Instalar o nmap" (a tela mostra se o nmap foi encontrado).
+pub fn help() -> Vec<(String, Vec<Help>)> {
     use Help::*;
-    vec![
+    let mut v: Vec<(&str, Vec<Help>)> = vec![
         (
             "Primeiros passos",
             vec![
@@ -190,7 +200,7 @@ pub fn help() -> Vec<(&'static str, Vec<Help>)> {
                 ),
                 Item(
                     "5 Editar",
-                    "opcional: digite ou cole um comando do nmap e veja a explicação de cada parte.",
+                    "opcional: ligue recursos (UDP, SO, velocidade...) vendo o efeito na visibilidade, ou digite um comando do nmap e veja a explicação de cada parte.",
                 ),
                 Item("6 Execução", "pressione r e acompanhe a saída do nmap."),
                 Item("7 Resultados", "navegue pelos hosts e portas encontrados."),
@@ -229,6 +239,18 @@ pub fn help() -> Vec<(&'static str, Vec<Help>)> {
                 ),
                 Item("← →  Home  End", "mover o cursor"),
                 Item("Ctrl+U", "apagar tudo"),
+                Blank,
+                Heading("Em Editar"),
+                Item("↑ ↓", "escolher um recurso (UDP, SO, velocidade...)"),
+                Item(
+                    "Enter  Espaço",
+                    "ligar ou desligar o recurso; ▲ ▼ mostram o efeito na visibilidade",
+                ),
+                Item(
+                    "e",
+                    "editar o comando como texto (Enter aplica, Esc desfaz)",
+                ),
+                Item("PgUp  PgDn", "rolar a explicação"),
                 Blank,
                 Heading("Em Resultados"),
                 Item("← →", "trocar entre execuções, hosts e portas"),
@@ -290,6 +312,16 @@ pub fn help() -> Vec<(&'static str, Vec<Help>)> {
                 ),
             ],
         ),
+    ];
+    let mut out: Vec<(String, Vec<Help>)> = v.drain(..).map(|(n, c)| (n.to_string(), c)).collect();
+    out.push(("Opções do nmap".into(), options_intro()));
+    for sec in std::iter::once(Section::Alvo).chain(Section::CONFIG) {
+        out.push((
+            format!("  {}", sec.title()),
+            catalog::section(sec).map(Opt).collect(),
+        ));
+    }
+    v = vec![
         (
             "Privilégios",
             vec![
@@ -369,5 +401,30 @@ pub fn help() -> Vec<(&'static str, Vec<Help>)> {
             ));
             v
         }),
+    ];
+    out.extend(v.into_iter().map(|(n, c)| (n.to_string(), c)));
+    out
+}
+
+fn options_intro() -> Vec<Help> {
+    use Help::*;
+    vec![
+        Para(
+            "Referência de todas as opções do nmap, seção por seção, conferida com o manual oficial (nmap.org/book/man.html, o mesmo texto de \"man nmap\") da versão 7.94.",
+        ),
+        Blank,
+        Para(
+            "Cada opção traz um exemplo de uso, o que faz, quando usar e o cuidado. Para usar uma delas: ligue em Configurar (3), ache com / ou digite em Editar (5).",
+        ),
+        Blank,
+        Heading("Nomes antigos que o nmap ainda aceita"),
+        Item("-sP", "o mesmo que -sn"),
+        Item("-P0  -PN", "o mesmo que -Pn"),
+        Item("-sR", "o mesmo que -sV"),
+        Item("--source-port", "o mesmo que -g"),
+        Item("--fuzzy", "o mesmo que --osscan-guess"),
+        Item("--version  --help", "o mesmo que -V e -h"),
+        Blank,
+        Para("Digitados em Editar, esses nomes vão para Flags extras e funcionam do mesmo jeito."),
     ]
 }

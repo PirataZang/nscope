@@ -7,22 +7,22 @@ expression: out
 ┌ Comando (editando) ──────────────────────────────────────────────────────────┐
 │$ nmap scanme.nmap.org -sU --flag-nova=2                                      │
 │                                                                              │
+│Visibilidade ███░░ alta · UDP gera muito tráfego, 1000 portas                 │
 │✔ Comando entendido. Enter aplica · Esc desfaz tudo                           │
 └──────────────────────────────────────────────────────────────────────────────┘
-┌ O que este comando faz (↑↓ rola) ────────────────────────────────────────────┐
-│CADA PARTE DO COMANDO                                                         │
-│nmap             o programa que faz o scan                                    │
-│-sU              Testa portas UDP (DNS 53, SNMP 161, DHCP, NTP...). Pode ser  │
-│                 combinado com uma técnica TCP. Sozinho, escaneia só UDP.     │
-│--flag-nova=2    Opção que o nscope não explica: vai para o nmap do jeito que │
-│                 foi digitada (campo Flags extras).                           │
-│scanme.nmap.org  Alvo: o endereço, nome ou rede que será examinado.           │
-│                                                                              │
-│AVISOS E PROBLEMAS · 1 ERRO                                                   │
-│✘ Escanear também UDP (-sU) exige privilégios de administrador. Rode o nscope │
-│  com sudo (ou, no Windows, como administrador) ou escolha outra opção.       │
-│                                                                              │
-└──────────────────────────────────────────────────────────────────────────────┘
+┌ Adicionar ao comando ────────────┐┌ O que este comando faz (PgDn rola) ──────┐
+│TÉCNICA                           ││CADA PARTE DO COMANDO                     │
+│[ ] SYN meio-aberto -sS          ·││nmap             o programa que faz o scan│
+│[ ] Conexão completa -sT        ▲1││-sU              Testa portas UDP (DNS 53,│
+│[ ] Só descobrir hosts -sn      ▼2││                 SNMP 161, DHCP, NTP...). │
+│[x] UDP -sU                     ▼1││                 Pode ser combinado com   │
+│[ ] ACK (firewall) -sA           ·││                 uma técnica TCP. Sozinho,│
+│DETECÇÃO                          ││                 escaneia só UDP.         │
+│[ ] Sistema operacional -O      ▲1││--flag-nova=2    Opção que o nscope não   │
+│[ ] Versão dos serviços -sV     ▲1││                 explica: vai para o nmap │
+│[ ] Scripts padrão -sC          ▲1││                 do jeito que foi digitada│
+│[ ] Rota até o alvo --tracerou…  ·││                 (campo Flags extras).    │
+└──────────────────────────────────┘└──────────────────────────────────────────┘
  Comando final ─────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap -sU --flag-nova=2 scanme.nmap.org
  Enter aplicar  Esc desfazer  ←→ Home End mover  Ctrl+U apagar tudo

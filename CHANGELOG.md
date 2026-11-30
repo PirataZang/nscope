@@ -8,7 +8,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - Histórico de execuções: cada scan da sessão fica guardado e aparece na lista *Execuções* em Resultados. `s` salva tudo numa pasta `nscope-historico-<data>/` (índice, relatório, XML e saída de cada execução) na pasta onde o terminal foi aberto.
 - Aba **Editar** (5): o comando inteiro num bloco editável; o texto é lido a cada tecla, vira as opções das outras abas e cada parte é explicada embaixo. Flags desconhecidas vão para o campo de flags extras. `Esc` desfaz.
 
+- 13 opções do manual oficial do nmap que faltavam: `--resolve-all`, `--unique`, `--disable-arp-ping`, `--discovery-ignore-rst`, `--allports`, `--max-os-tries`, `--script-timeout`, `--randomize-hosts`, `--adler32`, `--servicedb`, `--versiondb`, `--nsock-engine` e `--release-memory`.
+- 10 perfis novos: versão rápida, detectar sistema operacional, SO e versão, SO em ritmo discreto, TCP+UDP+SO em ritmo discreto, DNS/NTP/SNMP/VPN por UDP, bancos de dados, acesso remoto, hosts que bloqueiam ping e rota até o alvo.
+- Aba Editar: lista *Adicionar ao comando* com recursos (técnica, UDP, SO, versão, portas, velocidade T0 a T5, discrição, saída) que `Enter` liga e desliga. Cada recurso mostra com ▲/▼ quanto soma ou tira da visibilidade, e a visibilidade atual fica logo abaixo do comando.
+- Ajuda: tópico *Opções do nmap* com a referência de todas as opções, uma seção por tópico (exemplo de uso, o que faz, quando usar, cuidado), e a lista de nomes antigos que o nmap aceita.
+
 ### Mudado
+- Na aba Editar, `e` abre o comando para edição em texto (`Enter` passou a ligar e desligar o recurso selecionado).
+- Visibilidade: `-T0`/`-T1` reduzem mais que `-T2`, e `--scan-delay`/`--max-rate` contam como ritmo limitado.
 - No Linux/macOS o nscope abre com sudo por padrão (`--sem-sudo` pula). Arquivos salvos continuam com o usuário que chamou o sudo como dono.
 - Removida a janela "Sim, tenho autorização" para alvos fora da rede local; no lugar, um aviso na aba Alvo.
 - `s` em Resultados salva o histórico inteiro em vez de um relatório só.

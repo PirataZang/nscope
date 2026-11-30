@@ -10,7 +10,7 @@ src/
 │  ├─ command.rs          Values → tokens (argv + exibição colorida + explicação), "em palavras simples"
 │  ├─ analyze.rs          erros / avisos / info, escopo de alvos (autorização)
 │  ├─ noise.rs            visibilidade estimada 0..5
-│  ├─ profiles.rs         16 perfis (aplicam sobre Values)
+│  ├─ profiles.rs         26 perfis (aplicam sobre Values) e recursos da aba Editar
 │  ├─ knowledge.rs        portas conhecidas, estados, categorias/scripts NSE
 │  ├─ xml.rs              XML do nmap → structs (sanitiza, tem limites)
 │  └─ runner.rs           I/O: processo, threads, progresso, cancelamento, temporário 0700

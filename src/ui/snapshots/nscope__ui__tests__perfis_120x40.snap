@@ -9,28 +9,28 @@ expression: out
 │[ ] Descobrir hosts na rede                ░░░░░││Volta todas as opções ao padrão (mantém os alvos).                  │
 │[ ] ★ Padrão com serviços                  ███░░││                                                                    │
 │[ ] Scan rápido                            ██░░░││QUANDO USAR                                                         │
-│[ ] Todas as portas                        █████││Para começar de novo.                                               │
-│[ ] Auditoria com scripts                  ████░││                                                                    │
-│[ ] Reconhecimento completo                █████││VISIBILIDADE ESTIMADA (DIDÁTICA)                                    │
-│[ ] Caça a vulnerabilidades                █████││██░░░ média  (1000 portas)                                          │
-│[ ] Discreto para teste autorizado         ░░░░░││                                                                    │
-│[ ] UDP: portas comuns                     ██░░░││COMANDO EQUIVALENTE                                                 │
-│[ ] Mapear regras de firewall              █░░░░││$ nmap scanme.nmap.org                                              │
+│[ ] Versão rápida (leve)                   ██░░░││Para começar de novo.                                               │
+│[ ] Todas as portas                        █████││                                                                    │
+│[ ] Auditoria com scripts                  ████░││VISIBILIDADE ESTIMADA (DIDÁTICA)                                    │
+│[ ] Reconhecimento completo                █████││██░░░ média  (1000 portas)                                          │
+│[ ] Detectar sistema operacional           ███░░││                                                                    │
+│[ ] SO e versão dos serviços               ████░││COMANDO EQUIVALENTE                                                 │
+│[ ] SO em ritmo discreto                   ██░░░││$ nmap scanme.nmap.org                                              │
+│[ ] TCP, UDP e SO em ritmo discreto        ██░░░││                                                                    │
+│[ ] Caça a vulnerabilidades                █████││O QUE CADA PARTE FAZ                                                │
+│[ ] Discreto para teste autorizado         ░░░░░││Nenhuma opção extra: o nmap usa tudo no padrão.                     │
+│[ ] UDP: portas comuns                     ██░░░││                                                                    │
+│[ ] DNS, NTP, SNMP e VPN (UDP)             ███░░││Enter aplica (mantém os alvos e restaura o resto ao padrão).        │
+│[ ] Mapear regras de firewall              █░░░░││                                                                    │
 │[ ] Sites e HTTPS                          ███░░││                                                                    │
-│[ ] Windows e SMB                          ███░░││O QUE CADA PARTE FAZ                                                │
-│[ ] Só listar alvos                        ░░░░░││Nenhuma opção extra: o nmap usa tudo no padrão.                     │
+│[ ] Windows e SMB                          ███░░││                                                                    │
+│[ ] Bancos de dados                        ███░░││                                                                    │
+│[ ] Acesso remoto (SSH, RDP, VNC)          ███░░││                                                                    │
+│[ ] Só listar alvos                        ░░░░░││                                                                    │
+│[ ] Descobrir hosts que bloqueiam ping     ░░░░░││                                                                    │
+│[ ] Rota até o alvo                        ░░░░░││                                                                    │
 │[ ] IPv6                                   ███░░││                                                                    │
-│[ ] Padrão + relatórios salvos             ███░░││Enter aplica (mantém os alvos e restaura o resto ao padrão).        │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
-│                                                ││                                                                    │
+│[ ] Padrão + relatórios salvos             ███░░││                                                                    │
 │                                                ││                                                                    │
 │                                                ││                                                                    │
 │                                                ││                                                                    │

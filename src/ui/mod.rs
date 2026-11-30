@@ -633,7 +633,7 @@ pub mod tests {
         use ratatui::crossterm::event::KeyCode;
         let mut a = test_app();
         press(&mut a, KeyCode::Char('5'));
-        press(&mut a, KeyCode::Enter);
+        press(&mut a, KeyCode::Char('e'));
         for c in " -sU --flag-nova=2".chars() {
             press(&mut a, KeyCode::Char(c));
         }

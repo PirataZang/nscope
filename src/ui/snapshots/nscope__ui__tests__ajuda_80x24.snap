@@ -4,25 +4,25 @@ expression: out
 ---
  nscope · TUI do nmap · nmap 7.95                    Privilégios: usuário comum
  1 Alvo 2 Perfis 3 Config 4 Comando 5 Editar 6 Execução 7 Resultados 8 Ajuda
-┌ Tópicos ────────────────┐┌ Primeiros passos (PgDn rola) ─────────────────────┐
-│ Primeiros passos        ││O caminho normal é ir da aba 1 até a 7, nesta      │
-│ Atalhos de teclado      ││ordem:                                             │
-│ Estados de porta        ││                                                   │
-│ Qual técnica escolher   ││1 Alvo        diga o que escanear: um IP, um nome  │
-│ Privilégios             ││              ou uma rede.                         │
-│ Glossário               ││2 Perfis      escolha uma receita pronta. ★ Padrão │
-│ Uso responsável         ││              com serviços é um bom começo.        │
-│ Instalar o nmap         ││3 Configurar  ajuste opção por opção, se quiser.   │
-│                         ││              Cada uma explica o que faz, quando   │
-│                         ││              usar e o cuidado.                    │
-│                         ││4 Comando     revise o comando final. Cada pedaço é│
-│                         ││              explicado e os avisos aparecem antes │
-│                         ││              de executar.                         │
-│                         ││5 Editar      opcional: digite ou cole um comando  │
-│                         ││              do nmap e veja a explicação de cada  │
-│                         ││              parte.                               │
-│                         ││6 Execução    pressione r e acompanhe a saída do   │
-└─────────────────────────┘└───────────────────────────────────────────────────┘
+┌ Tópicos ──────────────┐┌ Primeiros passos (PgDn rola) ───────────────────────┐
+│ Primeiros passos      ││O caminho normal é ir da aba 1 até a 7, nesta ordem: │
+│ Atalhos de teclado    ││                                                     │
+│ Estados de porta      ││1 Alvo        diga o que escanear: um IP, um nome ou │
+│ Qual técnica escolher ││              uma rede.                              │
+│ Opções do nmap        ││2 Perfis      escolha uma receita pronta. ★ Padrão   │
+│   Alvo                ││              com serviços é um bom começo.          │
+│   Descoberta de hosts ││3 Configurar  ajuste opção por opção, se quiser. Cada│
+│   Técnica de scan     ││              uma explica o que faz, quando usar e o │
+│   Portas              ││              cuidado.                               │
+│   Serviços e SO       ││4 Comando     revise o comando final. Cada pedaço é  │
+│   Scripts (NSE)       ││              explicado e os avisos aparecem antes de│
+│   Tempo e desempenho  ││              executar.                              │
+│   Evasão e firewall   ││5 Editar      opcional: ligue recursos (UDP, SO,     │
+│   Saída e relatórios  ││              velocidade...) vendo o efeito na       │
+│   Avançado            ││              visibilidade, ou digite um comando do  │
+│ Privilégios           ││              nmap e veja a explicação de cada parte.│
+│ Glossário             ││6 Execução    pressione r e acompanhe a saída do     │
+└───────────────────────┘└─────────────────────────────────────────────────────┘
  Comando final ─────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap -sV -oA relatorio scanme.nmap.org
  ↑↓ tópico  PgUp/PgDn rolar  Tab abas  / buscar  r executar  y copiar  ? ajuda
