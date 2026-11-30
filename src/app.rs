@@ -129,6 +129,8 @@ pub enum Hit {
     Profile(usize),
     Finding(usize),
     HelpSection(usize),
+    /// Painel de conteúdo da Ajuda (clique dá foco; roda do mouse rola).
+    HelpBody,
     /// Linha do histórico de execuções (Resultados).
     Exec(usize),
     EditCmd,
@@ -201,6 +203,8 @@ pub struct App {
     pub host_i: usize,
     pub port_i: usize,
     pub only_open: bool,
+    /// Na Ajuda, as setas rolam o conteúdo (true) ou trocam de tópico (false).
+    pub help_body: bool,
 }
 
 const KEY_PROFILES: usize = 10;
@@ -289,6 +293,7 @@ impl App {
             host_i: 0,
             port_i: 0,
             only_open: false,
+            help_body: false,
         }
     }
 
@@ -479,6 +484,7 @@ impl App {
                 self.set_cursor(n);
                 self.detail_scroll = keep;
             }
+            Tab::Ajuda if self.help_body => self.scroll_detail(d),
             Tab::Ajuda => {
                 let n = i18n::help().len() as isize;
                 self.set_cursor((self.cursor() as isize + d).clamp(0, n - 1) as usize);
@@ -897,6 +903,9 @@ impl App {
                 self.log_back = 0;
                 return;
             }
+            // o desenho limita a rolagem ao fim do texto
+            KeyCode::End if self.tab == Tab::Ajuda => return self.detail_scroll = usize::MAX,
+            KeyCode::Home if self.tab == Tab::Ajuda => return self.detail_scroll = 0,
             _ => {}
         }
         let sub_move = |d: isize, s: &mut App| {
@@ -921,6 +930,12 @@ impl App {
                 if let Some(id) = self.findings().get(self.cursor()).and_then(|f| f.opt) {
                     self.goto_opt(id);
                 }
+            }
+            (Tab::Ajuda, KeyCode::Right | KeyCode::Enter | KeyCode::Char('l')) => {
+                self.help_body = true
+            }
+            (Tab::Ajuda, KeyCode::Left | KeyCode::Esc | KeyCode::Char('h')) => {
+                self.help_body = false
             }
             (Tab::Resultados, KeyCode::Right | KeyCode::Char('l' | ']')) => {
                 self.pane = if self.pane == Pane::Runs {
@@ -1042,69 +1057,73 @@ impl App {
         if self.search.is_some() || self.edit.is_some() || self.cmd_edit.is_some() {
             return;
         }
+        let hit = self
+            .hits
+            .iter()
+            .rev()
+            .find(|(r, _)| {
+                m.column >= r.x
+                    && m.column < r.x + r.width
+                    && m.row >= r.y
+                    && m.row < r.y + r.height
+            })
+            .map(|(_, h)| *h);
         match m.kind {
+            MouseEventKind::ScrollDown if hit == Some(Hit::HelpBody) => self.scroll_detail(3),
+            MouseEventKind::ScrollUp if hit == Some(Hit::HelpBody) => self.scroll_detail(-3),
             MouseEventKind::ScrollDown => self.move_cursor(1),
             MouseEventKind::ScrollUp => self.move_cursor(-1),
-            MouseEventKind::Down(MouseButton::Left) => {
-                let hit = self
-                    .hits
-                    .iter()
-                    .rev()
-                    .find(|(r, _)| {
-                        m.column >= r.x
-                            && m.column < r.x + r.width
-                            && m.row >= r.y
-                            && m.row < r.y + r.height
-                    })
-                    .map(|(_, h)| *h);
-                match hit {
-                    Some(Hit::Tab(i)) => self.set_tab(Tab::ALL[i.min(Tab::ALL.len() - 1)]),
-                    Some(Hit::HelpSection(i)) => self.set_cursor(i),
-                    Some(Hit::EditCmd) => self.start_cmd_edit(),
-                    Some(Hit::Addon(i)) => {
-                        self.set_cursor(i);
-                        self.toggle_addon(i);
-                    }
-                    Some(Hit::Sub(i)) => {
-                        self.sub = i.min(Section::CONFIG.len() - 1);
-                        self.detail_scroll = 0;
-                    }
-                    Some(Hit::Row(i)) => {
-                        if !matches!(self.rows().get(i), Some(Row::Header(_)) | None) {
-                            self.set_cursor(i);
-                            self.activate(1);
-                        }
-                    }
-                    Some(Hit::Profile(i)) => {
-                        if self.cursor() == i {
-                            self.apply_profile(i)
-                        } else {
-                            self.set_cursor(i)
-                        }
-                    }
-                    Some(Hit::Finding(i)) => self.set_cursor(i),
-                    Some(Hit::Exec(i)) => {
-                        self.pane = Pane::Runs;
-                        self.select_run(i);
-                    }
-                    Some(Hit::Host(i)) => {
-                        self.pane = Pane::Hosts;
-                        self.host_i = i;
-                        self.port_i = 0;
-                    }
-                    Some(Hit::Port(i)) => {
-                        self.pane = Pane::Ports;
-                        self.port_i = i;
-                    }
-                    Some(Hit::Run) => self.request_run(),
-                    Some(Hit::Cancel) => self.cancel_run(),
-                    Some(Hit::Copy) => {
-                        self.copy_request = Some(self.command_text());
-                        self.say(Lvl::Ok, i18n::MSG_COPIED);
-                    }
-                    None => {}
+            MouseEventKind::Down(MouseButton::Left) => match hit {
+                Some(Hit::Tab(i)) => self.set_tab(Tab::ALL[i.min(Tab::ALL.len() - 1)]),
+                Some(Hit::HelpSection(i)) => {
+                    self.help_body = false;
+                    self.set_cursor(i);
                 }
-            }
+                Some(Hit::HelpBody) => self.help_body = true,
+                Some(Hit::EditCmd) => self.start_cmd_edit(),
+                Some(Hit::Addon(i)) => {
+                    self.set_cursor(i);
+                    self.toggle_addon(i);
+                }
+                Some(Hit::Sub(i)) => {
+                    self.sub = i.min(Section::CONFIG.len() - 1);
+                    self.detail_scroll = 0;
+                }
+                Some(Hit::Row(i)) => {
+                    if !matches!(self.rows().get(i), Some(Row::Header(_)) | None) {
+                        self.set_cursor(i);
+                        self.activate(1);
+                    }
+                }
+                Some(Hit::Profile(i)) => {
+                    if self.cursor() == i {
+                        self.apply_profile(i)
+                    } else {
+                        self.set_cursor(i)
+                    }
+                }
+                Some(Hit::Finding(i)) => self.set_cursor(i),
+                Some(Hit::Exec(i)) => {
+                    self.pane = Pane::Runs;
+                    self.select_run(i);
+                }
+                Some(Hit::Host(i)) => {
+                    self.pane = Pane::Hosts;
+                    self.host_i = i;
+                    self.port_i = 0;
+                }
+                Some(Hit::Port(i)) => {
+                    self.pane = Pane::Ports;
+                    self.port_i = i;
+                }
+                Some(Hit::Run) => self.request_run(),
+                Some(Hit::Cancel) => self.cancel_run(),
+                Some(Hit::Copy) => {
+                    self.copy_request = Some(self.command_text());
+                    self.say(Lvl::Ok, i18n::MSG_COPIED);
+                }
+                None => {}
+            },
             _ => {}
         }
     }
@@ -1378,6 +1397,29 @@ mod tests {
         key(&mut a, KeyCode::Char(' '));
         assert_eq!(a.values.get("T"), "def", "de novo desliga");
         assert!(a.cmd_edit.is_none());
+    }
+
+    #[test]
+    fn ajuda_alterna_entre_topicos_e_conteudo() {
+        let mut a = app();
+        key(&mut a, KeyCode::Char('8'));
+        key(&mut a, KeyCode::Down);
+        assert_eq!(
+            (a.cursor(), a.detail_scroll),
+            (1, 0),
+            "setas trocam o tópico"
+        );
+        key(&mut a, KeyCode::Enter);
+        key(&mut a, KeyCode::Down);
+        key(&mut a, KeyCode::Char('j'));
+        assert_eq!(
+            (a.cursor(), a.detail_scroll),
+            (1, 2),
+            "setas rolam o conteúdo"
+        );
+        key(&mut a, KeyCode::Left);
+        key(&mut a, KeyCode::Down);
+        assert_eq!((a.cursor(), a.detail_scroll), (2, 0));
     }
 
     #[test]

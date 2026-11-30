@@ -11,7 +11,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 - 13 opções do manual oficial do nmap que faltavam: `--resolve-all`, `--unique`, `--disable-arp-ping`, `--discovery-ignore-rst`, `--allports`, `--max-os-tries`, `--script-timeout`, `--randomize-hosts`, `--adler32`, `--servicedb`, `--versiondb`, `--nsock-engine` e `--release-memory`.
 - 10 perfis novos: versão rápida, detectar sistema operacional, SO e versão, SO em ritmo discreto, TCP+UDP+SO em ritmo discreto, DNS/NTP/SNMP/VPN por UDP, bancos de dados, acesso remoto, hosts que bloqueiam ping e rota até o alvo.
 - Aba Editar: lista *Adicionar ao comando* com recursos (técnica, UDP, SO, versão, portas, velocidade T0 a T5, discrição, saída) que `Enter` liga e desliga. Cada recurso mostra com ▲/▼ quanto soma ou tira da visibilidade, e a visibilidade atual fica logo abaixo do comando.
-- Ajuda: tópico *Opções do nmap* com a referência de todas as opções, uma seção por tópico (exemplo de uso, o que faz, quando usar, cuidado), e a lista de nomes antigos que o nmap aceita.
+- Ajuda: tópico *Opções do nmap* com a referência de todas as opções, uma seção por tópico (exemplo de uso, o que faz, quando usar, cuidado), e a lista de nomes antigos que o nmap aceita. Cada opção traz um exemplo de comando completo, e um teste garante que todos são válidos.
+- Ajuda: `→` ou `Enter` entra no tópico e as setas passam a rolar o texto (`←` ou `Esc` volta aos tópicos). Barra de rolagem, `Home`/`End` e roda do mouse sobre o texto.
 
 ### Mudado
 - Na aba Editar, `e` abre o comando para edição em texto (`Enter` passou a ligar e desligar o recurso selecionado).

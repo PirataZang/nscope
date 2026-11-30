@@ -41,4 +41,4 @@ expression: out
 └───────────────────────┘└─────────────────────────────────────────────────────────────────────────────────────────────┘
  Comando final ─────────────────────────────────────────────────────────────────────────── Copiar (y) ─ ▶ Executar (r) ─
 $ nmap -sV -oA relatorio scanme.nmap.org
- ↑↓ tópico  PgUp/PgDn rolar  Tab abas  / buscar  r executar  y copiar  ? ajuda  q sair
+ ↑↓ tópico  → Enter ler o tópico  PgUp/PgDn rolar  Tab abas  / buscar  r executar  y copiar  ? ajuda  q sair

@@ -104,7 +104,8 @@ pub fn install_lines() -> Vec<(&'static str, &'static str)> {
 }
 
 /// Atalhos do rodapé por tela: (tecla, ação). Os globais entram depois, sem repetir teclas.
-pub fn footer(tab: usize) -> Vec<(&'static str, &'static str)> {
+/// `help_body`: na Ajuda, o foco está no conteúdo (setas rolam).
+pub fn footer(tab: usize, help_body: bool) -> Vec<(&'static str, &'static str)> {
     let mut v: Vec<(&str, &str)> = match tab {
         0 => vec![("↑↓", "mover"), ("Enter", "editar"), ("Del", "limpar")],
         1 => vec![("↑↓", "escolher"), ("Enter", "aplicar")],
@@ -137,7 +138,17 @@ pub fn footer(tab: usize) -> Vec<(&'static str, &'static str)> {
             ("o", "só abertas"),
             ("s", "salvar histórico"),
         ],
-        _ => vec![("↑↓", "tópico"), ("PgUp/PgDn", "rolar")],
+        _ if help_body => vec![
+            ("↑↓", "rolar"),
+            ("PgUp/PgDn", "página"),
+            ("Home/End", "início/fim"),
+            ("←", "tópicos"),
+        ],
+        _ => vec![
+            ("↑↓", "tópico"),
+            ("→ Enter", "ler o tópico"),
+            ("PgUp/PgDn", "rolar"),
+        ],
     };
     for g in [
         ("Tab", "abas"),
@@ -251,6 +262,22 @@ pub fn help() -> Vec<(String, Vec<Help>)> {
                     "editar o comando como texto (Enter aplica, Esc desfaz)",
                 ),
                 Item("PgUp  PgDn", "rolar a explicação"),
+                Blank,
+                Heading("Na Ajuda"),
+                Item("↑ ↓", "trocar de tópico"),
+                Item(
+                    "→  Enter",
+                    "entrar no tópico: as setas passam a rolar o texto",
+                ),
+                Item("←  Esc", "voltar para a lista de tópicos"),
+                Item(
+                    "PgUp  PgDn  Home  End",
+                    "rolar por página, ir ao início ou ao fim",
+                ),
+                Item(
+                    "Roda do mouse",
+                    "sobre o texto, rola; sobre os tópicos, troca",
+                ),
                 Blank,
                 Heading("Em Resultados"),
                 Item("← →", "trocar entre execuções, hosts e portas"),

@@ -446,7 +446,7 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
     } else if app.cmd_edit.is_some() {
         i18n::FOOTER_CMD_EDIT.to_vec()
     } else {
-        i18n::footer(app.tab.index())
+        i18n::footer(app.tab.index(), app.help_body)
     };
     let mut spans = vec![Span::raw(" ")];
     let mut used = 1usize;
